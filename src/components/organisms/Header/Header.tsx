@@ -23,6 +23,7 @@ const desktopBreakpoint = '(min-width: 64rem)'
 export function Header({ content }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isDarkSurface, setIsDarkSurface] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const currentPath =
@@ -38,14 +39,58 @@ export function Header({ content }: HeaderProps) {
   const splashComplete = useSplashComplete()
   const splashRun = useSplashRun()
   const splashNavigationAnimation = isHome && splashComplete && splashRun
+  const isDark = isDarkSurface && !isMenuOpen
 
   useEffect(() => {
-    const updateScrollState = () => setIsScrolled(window.scrollY > 8)
-    updateScrollState()
-    window.addEventListener('scroll', updateScrollState, { passive: true })
+    let rafId = 0
 
-    return () => window.removeEventListener('scroll', updateScrollState)
-  }, [])
+    const updateHeaderState = () => {
+      rafId = 0
+      setIsScrolled(window.scrollY > 8)
+
+      const headerHeight =
+        headerRef.current?.getBoundingClientRect().height ?? 64
+      const probeY = Math.min(
+        window.innerHeight - 1,
+        Math.max(12, headerHeight * 0.5),
+      )
+      const probeX = Math.floor(window.innerWidth * 0.5)
+      const stack = document.elementsFromPoint(probeX, probeY)
+
+      for (const el of stack) {
+        if (headerRef.current?.contains(el)) {
+          continue
+        }
+        const themed = el.closest<HTMLElement>('[data-header-theme]')
+        if (themed) {
+          setIsDarkSurface(themed.dataset.headerTheme === 'dark')
+          return
+        }
+      }
+
+      setIsDarkSurface(false)
+    }
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateHeaderState)
+      }
+    }
+
+    updateHeaderState()
+    const settleTimer = window.setTimeout(updateHeaderState, 180)
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate, { passive: true })
+
+    return () => {
+      window.clearTimeout(settleTimer)
+      if (rafId) {
+        window.cancelAnimationFrame(rafId)
+      }
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+    }
+  }, [currentPath])
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -121,15 +166,17 @@ export function Header({ content }: HeaderProps) {
     <header
       ref={headerRef}
       className={cn(
-        'fixed inset-x-0 top-0 z-50 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-out',
+        'fixed inset-x-0 top-0 z-50 w-full border-b transition-[background-color,border-color,color,backdrop-filter] duration-300 ease-out',
         splashNavigationAnimation && 'motion-safe:animate-page-enter',
-        isScrolled
-          ? 'border-border-30 bg-border-10/80 backdrop-blur-header'
+        isScrolled && !isMenuOpen
+          ? isDark
+            ? 'border-title-80/30 bg-primary-main/80 backdrop-blur-header'
+            : 'border-border-30 bg-border-10/80 backdrop-blur-header'
           : 'border-transparent bg-transparent',
       )}
     >
       <div className="content-container relative z-[70] flex h-16 items-center justify-between lg:h-18">
-        <Logo {...content.logo} />
+        <Logo {...content.logo} tone={isDark ? 'dark' : 'light'} />
 
         <div className="hidden items-center gap-6 lg:flex">
           <nav aria-label="Primary navigation">
@@ -140,13 +187,19 @@ export function Header({ content }: HeaderProps) {
                     active={activeId === item.id}
                     animateActive={splashNavigationAnimation}
                     item={item}
+                    tone={isDark ? 'dark' : 'light'}
                   />
                 </li>
               ))}
             </ul>
-            </nav>
+          </nav>
           <Button
-            fillOnHover
+            className={
+              isDark
+                ? 'border-border-10/70 bg-transparent text-border-10 hover:border-border-10 hover:bg-border-10 hover:text-primary-main focus-visible:border-border-10 focus-visible:bg-border-10 focus-visible:text-primary-main focus-visible:outline-border-10 active:bg-disable-40 active:text-primary-main'
+                : undefined
+            }
+            fillOnHover={!isDark}
             href={content.callToAction.href}
             onFocus={handleCtaFocus}
             onPointerEnter={handleCtaPointerEnter}
@@ -164,7 +217,12 @@ export function Header({ content }: HeaderProps) {
           aria-controls="mobile-navigation"
           aria-expanded={isMenuOpen}
           aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-          className="press-scale touch-target inline-flex items-center justify-center rounded-full text-primary-main transition-[background-color,transform] duration-150 ease-out hover:bg-border-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main active:bg-border-20 lg:hidden"
+          className={cn(
+            'press-scale touch-target inline-flex items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden',
+            isDark
+              ? 'text-border-10 hover:bg-title-90 focus-visible:outline-border-10 active:bg-title-90'
+              : 'text-primary-main hover:bg-border-20 focus-visible:outline-primary-main active:bg-border-20',
+          )}
           onClick={() => setIsMenuOpen((open) => !open)}
           ref={menuButtonRef}
           type="button"

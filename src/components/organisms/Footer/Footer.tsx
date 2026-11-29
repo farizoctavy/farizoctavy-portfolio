@@ -60,6 +60,7 @@ export function Footer({ content }: FooterProps) {
   return (
     <footer
       className="relative z-10 bg-primary-main text-border-10"
+      data-header-theme="dark"
       id="contact"
       ref={footerRef}
     >

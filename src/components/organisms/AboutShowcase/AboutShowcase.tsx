@@ -3,6 +3,7 @@ import { ArrowDownIcon, ArrowUpRightIcon } from '@heroicons/react/24/outline'
 import {
   AnimatePresence,
   motion,
+  useMotionValueEvent,
   useScroll,
   useSpring,
   useTransform,
@@ -49,6 +50,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
   const [expandedExperienceId, setExpandedExperienceId] = useState<
     string | null
   >(content.experience.rows[0]?.id ?? null)
+  const [isDialDark, setIsDialDark] = useState(prefersReducedMotion)
 
   // Scroll-scrubbed light-to-dark radial dial section (.nmc homage)
   const dialTrackRef = useRef<HTMLDivElement>(null)
@@ -60,6 +62,11 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
     stiffness: 90,
     damping: 24,
     mass: 0.4,
+  })
+
+  useMotionValueEvent(smoothDialProgress, 'change', (latest) => {
+    const nextDark = prefersReducedMotion || latest >= 0.48
+    setIsDialDark((prev) => (prev === nextDark ? prev : nextDark))
   })
 
   const dialRotation = useTransform(smoothDialProgress, [0, 1], [0, 120])
@@ -102,6 +109,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
       <section
         aria-labelledby="about-hero-title"
         className="sticky top-0 z-0 flex h-svh min-h-[34rem] w-full flex-col justify-end overflow-hidden bg-primary-main"
+        data-header-theme="dark"
       >
         <motion.img
           alt={content.hero.imageAlt}
@@ -118,7 +126,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-primary-main/80 via-primary-main/25 to-primary-main/15"
+          className="absolute inset-0 bg-gradient-to-t from-primary-main/80 via-primary-main/25 to-primary-main/45"
         />
 
         <motion.div
@@ -155,6 +163,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
       <section
         aria-labelledby="about-thesis-heading"
         className="relative z-10 w-full bg-border-10 py-20 text-title-100 md:py-32 lg:py-40"
+        data-header-theme="light"
         id="about-thesis"
       >
         <motion.div
@@ -192,6 +201,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
       <section
         aria-label={content.thesis.editorialPhoto.caption}
         className="sticky top-0 z-10 flex h-[80svh] min-h-[30rem] w-full flex-col justify-end overflow-hidden bg-primary-main md:h-svh"
+        data-header-theme="dark"
       >
         <img
           alt={content.thesis.editorialPhoto.imageAlt}
@@ -203,7 +213,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-primary-main/55 via-transparent to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-primary-main/55 via-transparent to-primary-main/35"
         />
 
         <div className="content-container relative z-10 flex items-center justify-between pb-6 text-body-xs-regular text-border-10/90 md:pb-8 md:text-body-s-regular">
@@ -213,7 +223,10 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
       </section>
 
       {/* RISING WHITE CURTAIN #2 COVERING PHOTO #2 -> FLOWING INTO DARK CANVAS */}
-      <div className="relative z-20 w-full bg-border-10 text-title-100">
+      <div
+        className="relative z-20 w-full bg-border-10 text-title-100"
+        data-header-theme="light"
+      >
         {/* 3. PROFILE MANIFESTO + CV METADATA + RECOGNITION & EDUCATION (.aie) */}
         <section
           aria-labelledby="about-profile-heading"
@@ -473,7 +486,12 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
           ref={dialTrackRef}
           style={prefersReducedMotion ? undefined : { height: '190svh' }}
         >
-          <div className="sticky top-0 flex h-svh min-h-[36rem] w-full items-center justify-center overflow-hidden bg-border-10">
+          <div
+            className="sticky top-0 flex h-svh min-h-[36rem] w-full items-center justify-center overflow-hidden bg-border-10"
+            data-header-theme={
+              prefersReducedMotion || isDialDark ? 'dark' : 'light'
+            }
+          >
             <motion.div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-primary-main"
@@ -601,6 +619,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
         <section
           aria-labelledby="about-running-heading"
           className="bg-primary-main py-20 text-border-10 md:py-28 lg:py-36"
+          data-header-theme="dark"
         >
           <div className="content-container">
             <div className="relative max-w-4xl">
@@ -647,6 +666,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
         <section
           aria-labelledby="about-gallery-heading"
           className="border-t border-title-80/40 bg-primary-main py-20 text-border-10 md:py-28 lg:py-36"
+          data-header-theme="dark"
         >
           <div className="content-container">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">

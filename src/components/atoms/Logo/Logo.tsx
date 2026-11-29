@@ -10,6 +10,7 @@ export interface LogoProps {
   iconSrc: string
   name: string
   className?: string
+  tone?: 'dark' | 'light'
 }
 
 export function Logo({
@@ -19,7 +20,9 @@ export function Logo({
   iconSrc,
   name,
   className,
+  tone = 'light',
 }: LogoProps) {
+  const isDark = tone === 'dark'
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
       href !== '/' ||
@@ -41,24 +44,49 @@ export function Logo({
   return (
     <a
       aria-label={ariaLabel}
-      className={cn('inline-flex min-h-11 shrink-0 items-center gap-2', className)}
+      className={cn(
+        'inline-flex min-h-11 shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2',
+        isDark
+          ? 'focus-visible:outline-border-10'
+          : 'focus-visible:outline-primary-main',
+        className,
+      )}
       href={getAppHref(href)}
       onClick={handleClick}
     >
-      <img
-        alt=""
-        className="size-8 object-contain lg:size-10"
-        decoding="async"
-        height={40}
-        src={iconSrc}
-        width={40}
-      />
-      <span className="text-body-xl-regular whitespace-nowrap text-body-60">
+      <span
+        className={cn(
+          'inline-flex size-8 items-center justify-center rounded-full transition-colors duration-300 lg:size-10',
+          isDark && 'bg-border-10 p-0.5',
+        )}
+      >
+        <img
+          alt=""
+          className="size-full object-contain"
+          decoding="async"
+          height={40}
+          src={iconSrc}
+          width={40}
+        />
+      </span>
+      <span
+        className={cn(
+          'text-body-xl-regular whitespace-nowrap transition-colors duration-300',
+          isDark ? 'text-disable-40' : 'text-body-60',
+        )}
+      >
         <span className="logo-name">{name}</span>
         <span className="logo-name" aria-hidden="true">
           {' '}
         </span>
-        <span className="text-title-100 text-body-xl-semibold">{descriptor}</span>
+        <span
+          className={cn(
+            'text-body-xl-semibold transition-colors duration-300',
+            isDark ? 'text-border-10' : 'text-title-100',
+          )}
+        >
+          {descriptor}
+        </span>
       </span>
     </a>
   )

@@ -847,6 +847,7 @@ export function WorkShowcase({
         <section
           aria-labelledby="work-spotlight-heading"
           className="w-full bg-primary-main py-20 text-border-10 md:py-28 lg:py-36"
+          data-header-theme="dark"
         >
           <div className="content-container">
             <motion.div
