@@ -1,3 +1,6 @@
+import logoIcon from "@/assets/farizoctavy-Logo.svg";
+import logoDarkOutline from "@/assets/farizoctavy-Logo-dark-outline.svg";
+
 export interface NavItem {
   id: string;
   label: string;
@@ -9,6 +12,7 @@ export interface NavigationContent {
     name: string;
     descriptor: string;
     iconSrc: string;
+    darkOutlineSrc?: string;
     ariaLabel: string;
   };
   items: NavItem[];
@@ -23,6 +27,7 @@ export const navContent: NavigationContent = {
     name: "farizoctavy",
     descriptor: "portfolio",
     iconSrc: logoIcon,
+    darkOutlineSrc: logoDarkOutline,
     ariaLabel: "farizoctavy portfolio, home",
   },
   items: [
@@ -35,4 +40,3 @@ export const navContent: NavigationContent = {
     href: "mailto:farizoctavy@gmail.com",
   },
 };
-import logoIcon from "@/assets/farizoctavy-Logo.svg";

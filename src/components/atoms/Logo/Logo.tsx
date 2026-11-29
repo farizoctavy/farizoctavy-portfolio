@@ -8,6 +8,7 @@ export interface LogoProps {
   descriptor: string
   href?: string
   iconSrc: string
+  darkOutlineSrc?: string
   name: string
   className?: string
   tone?: 'dark' | 'light'
@@ -18,6 +19,7 @@ export function Logo({
   descriptor,
   href = '/',
   iconSrc,
+  darkOutlineSrc,
   name,
   className,
   tone = 'light',
@@ -54,15 +56,24 @@ export function Logo({
       href={getAppHref(href)}
       onClick={handleClick}
     >
-      <span
-        className={cn(
-          'inline-flex size-8 items-center justify-center rounded-full transition-colors duration-300 lg:size-10',
-          isDark && 'bg-border-10 p-0.5',
-        )}
-      >
+      <span className="relative inline-flex size-8 shrink-0 items-center justify-center lg:size-10">
+        {darkOutlineSrc ? (
+          <img
+            alt=""
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-300 ease-out',
+              isDark ? 'opacity-100' : 'opacity-0',
+            )}
+            decoding="async"
+            height={40}
+            src={darkOutlineSrc}
+            width={40}
+          />
+        ) : null}
         <img
           alt=""
-          className="size-full object-contain"
+          className="relative size-full object-contain"
           decoding="async"
           height={40}
           src={iconSrc}
