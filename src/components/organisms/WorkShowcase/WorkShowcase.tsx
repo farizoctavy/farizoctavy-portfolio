@@ -18,19 +18,18 @@ import {
 } from 'motion/react'
 
 import { Button } from '@/components/atoms/Button'
-import { Icon } from '@/components/atoms/Icon'
 import { RollingText } from '@/components/atoms/RollingText'
 import { OdometerFigure } from '@/components/molecules/OdometerFigure'
+import {
+  WorkPreviewDialog,
+  WorkTypographicCover,
+} from '@/components/molecules/WorkPreviewDialog'
 import type { WorkCategory, WorkItem, WorkPageContent } from '@/data/work'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRollingText } from '@/hooks/useRollingText'
 import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
-import {
-  pauseSmoothScroll,
-  resumeSmoothScroll,
-  scrollToTop,
-} from '@/lib/scroll'
+import { scrollToTop } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface WorkShowcaseProps {
@@ -46,55 +45,6 @@ const VIEW_MODES: { id: WorkViewMode; label: string }[] = [
   { id: 'grid', label: 'Grid' },
   { id: 'index', label: 'Index' },
 ]
-
-function TypographicCover({
-  item,
-  compact = false,
-}: {
-  item: WorkItem
-  compact?: boolean
-}) {
-  return (
-    <div
-      className={cn(
-        'relative flex size-full flex-col justify-between overflow-hidden bg-primary-main text-border-10',
-        compact ? 'p-4' : 'p-6 md:p-8 lg:p-10',
-      )}
-    >
-      {/* Subtle architectural hairline grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, var(--color-title-80) 1px, transparent 1px), linear-gradient(to bottom, var(--color-title-80) 1px, transparent 1px)',
-          backgroundSize: compact ? '2.5rem 2.5rem' : '4rem 4rem',
-        }}
-      />
-
-      <div className="relative z-10 flex items-center justify-between text-body-xs-regular uppercase tracking-widest text-disable-50">
-        <span>{item.index}</span>
-        <span>
-          {item.category} · {item.year}
-        </span>
-      </div>
-
-      <div className="relative z-10">
-        <p
-          className={cn(
-            'font-normal leading-[0.94] tracking-[-0.04em] text-border-10 transition-transform duration-700 ease-out group-hover:translate-x-1 motion-reduce:transition-none',
-            compact
-              ? 'text-h6-bold'
-              : 'text-[clamp(2rem,4.5vw,3.75rem)]',
-          )}
-        >
-          <span className="block">{item.titleLines[0]}</span>
-          <span className="block text-disable-40">{item.titleLines[1]}</span>
-        </p>
-      </div>
-    </div>
-  )
-}
 
 function ProjectVisualPlate({
   item,
@@ -117,11 +67,14 @@ function ProjectVisualPlate({
           alt={item.imageAlt}
           className="block size-full scale-[1.03] object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-[1.03]"
           decoding="async"
+          fetchPriority={priority ? 'high' : undefined}
+          height={507}
           loading={priority ? 'eager' : 'lazy'}
           src={item.imageSrc}
+          width={900}
         />
       ) : (
-        <TypographicCover item={item} />
+        <WorkTypographicCover item={item} />
       )}
 
       {/* Corner index & status plate */}
@@ -181,7 +134,6 @@ export function WorkShowcase({
   const [hasFinePointer, setHasFinePointer] = useState(false)
 
   const curtainRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const lastTriggerRef = useRef<HTMLElement | null>(null)
 
   // Vision Mansion top 3px scroll progress hairline
@@ -233,29 +185,6 @@ export function WorkShowcase({
       window.removeEventListener('resize', updateCoverage)
     }
   }, [onHeroCoverageChange])
-
-  // Sync native <dialog> modal open/close cleanly
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-
-    if (previewItem) {
-      if (!dialog.open) {
-        dialog.showModal()
-      }
-      const previousOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      pauseSmoothScroll()
-      return () => {
-        document.body.style.overflow = previousOverflow
-        resumeSmoothScroll()
-      }
-    }
-
-    if (dialog.open) {
-      dialog.close()
-    }
-  }, [previewItem])
 
   const filteredItems = useMemo(() => {
     if (activeCategory === 'All') {
@@ -355,7 +284,7 @@ export function WorkShowcase({
         >
           {/* Top metadata hairline row */}
           <motion.div
-            className="flex flex-wrap items-center justify-between gap-4 border-b border-border-30 pb-4 text-body-xs-regular uppercase tracking-widest text-body-60 md:text-body-s-regular"
+            className="flex flex-wrap items-center justify-between gap-4 border-b border-border-30 pb-4 text-body-xs-regular uppercase tracking-widest text-body-70 md:text-body-s-regular"
             variants={revealItemVariants}
           >
             <span>{content.hero.eyebrow}</span>
@@ -384,7 +313,7 @@ export function WorkShowcase({
                   unit={content.hero.countUnit}
                   value={content.hero.countValue}
                 />
-                <span className="mt-2 text-body-xs-regular uppercase tracking-widest text-body-60">
+                <span className="mt-2 text-body-xs-regular uppercase tracking-widest text-body-70">
                   {content.hero.countCaption}
                 </span>
               </div>
@@ -400,7 +329,7 @@ export function WorkShowcase({
             className="flex flex-col gap-4 border-t border-border-30 pt-5 sm:flex-row sm:items-center sm:justify-between md:pt-6"
             variants={revealItemVariants}
           >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-xs-regular text-body-60 md:text-body-s-regular">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-xs-regular text-body-70 md:text-body-s-regular">
               {content.hero.disciplines.map((discipline, idx) => (
                 <span
                   className="inline-flex items-center gap-3"
@@ -503,7 +432,7 @@ export function WorkShowcase({
                     <span
                       className={cn(
                         'relative z-10 text-body-xs-regular',
-                        isActive ? 'text-disable-40' : 'text-body-60',
+                        isActive ? 'text-disable-40' : 'text-body-70',
                       )}
                     >
                       {count}
@@ -517,7 +446,7 @@ export function WorkShowcase({
             <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
               <p
                 aria-live="polite"
-                className="text-body-xs-regular uppercase tracking-widest text-body-60"
+                className="text-body-xs-regular uppercase tracking-widest text-body-70"
               >
                 {String(filteredItems.length).padStart(2, '0')} /{' '}
                 {String(content.items.length).padStart(2, '0')} Works
@@ -537,7 +466,7 @@ export function WorkShowcase({
                         'touch-target relative rounded-full px-3.5 py-1.5 text-body-s-regular transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main',
                         isActive
                           ? 'text-title-100'
-                          : 'text-body-60 hover:text-title-100',
+                          : 'text-title-80 hover:text-title-100',
                       )}
                       key={mode.id}
                       onClick={() => {
@@ -623,7 +552,7 @@ export function WorkShowcase({
                               {item.summary}
                             </p>
 
-                            <div className="mt-1 flex flex-wrap items-center justify-between gap-3 text-body-xs-regular text-body-60 md:text-body-s-regular">
+                            <div className="mt-1 flex flex-wrap items-center justify-between gap-3 text-body-xs-regular text-body-70 md:text-body-s-regular">
                               <span className="inline-flex items-center gap-2.5">
                                 <span>{item.category}</span>
                                 <span
@@ -661,7 +590,6 @@ export function WorkShowcase({
                         >
                           {item.hasCaseStudy && item.href ? (
                             <a
-                              aria-label={`${item.title} — ${item.statusLabel}`}
                               className="group block text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
                               href={getAppHref(item.href)}
                               onClick={(event) =>
@@ -672,7 +600,6 @@ export function WorkShowcase({
                             </a>
                           ) : (
                             <button
-                              aria-label={`${item.title} — open project preview`}
                               className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
                               onClick={(event) =>
                                 openProjectPreview(item, event.currentTarget)
@@ -712,7 +639,7 @@ export function WorkShowcase({
                               <h3 className="truncate text-h7-bold font-normal tracking-tight text-title-100">
                                 {item.title}
                               </h3>
-                              <p className="mt-1 text-body-s-regular text-body-60">
+                              <p className="mt-1 text-body-s-regular text-body-70">
                                 {item.category} · {item.year}
                               </p>
                             </div>
@@ -747,7 +674,6 @@ export function WorkShowcase({
                         >
                           {item.hasCaseStudy && item.href ? (
                             <a
-                              aria-label={`${item.title} — ${item.statusLabel}`}
                               className="group block text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
                               href={getAppHref(item.href)}
                               onClick={(event) =>
@@ -758,7 +684,6 @@ export function WorkShowcase({
                             </a>
                           ) : (
                             <button
-                              aria-label={`${item.title} — open project preview`}
                               className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
                               onClick={(event) =>
                                 openProjectPreview(item, event.currentTarget)
@@ -897,7 +822,7 @@ export function WorkShowcase({
                                 src={hoveredIndexItem.imageSrc}
                               />
                             ) : (
-                              <TypographicCover compact item={hoveredIndexItem} />
+                              <WorkTypographicCover compact item={hoveredIndexItem} />
                             )}
                           </div>
                           <div className="flex items-center justify-between bg-border-10 px-3 py-2 text-body-xs-regular text-title-90">
@@ -1103,148 +1028,7 @@ export function WorkShowcase({
         </section>
       </div>
 
-      {/* 4. ACCESSIBLE NATIVE <dialog> QUICK-VIEW FOR ARCHIVE ITEMS */}
-      <dialog
-        aria-labelledby="work-preview-title"
-        className="m-auto max-h-[90dvh] w-[min(calc(100vw-2rem),46rem)] flex-col overflow-hidden rounded-card-md border border-border-30 bg-border-10 p-0 text-title-100 shadow-soft backdrop:bg-primary-main/55 backdrop:backdrop-blur-xs open:flex"
-        data-lenis-prevent
-        onCancel={(event) => {
-          event.preventDefault()
-          closeProjectPreview()
-        }}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) {
-            closeProjectPreview()
-          }
-        }}
-        ref={dialogRef}
-      >
-        {previewItem && (
-          <>
-            {/* Sticky Modal Header */}
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border-30 bg-border-10 px-6 py-4 md:px-8 md:py-5">
-              <div>
-                <p className="text-body-xs-regular uppercase tracking-widest text-body-60">
-                  {previewItem.index} · {previewItem.category} ·{' '}
-                  {previewItem.year}
-                </p>
-                <h2
-                  className="mt-1 text-[clamp(1.375rem,2.6vw,2rem)] font-normal leading-tight tracking-[-0.03em] text-title-100"
-                  id="work-preview-title"
-                >
-                  {previewItem.title}
-                </h2>
-              </div>
-
-              <button
-                aria-label="Close project preview"
-                className="touch-target inline-flex items-center justify-center rounded-full border border-border-30 text-title-100 transition-colors hover:border-primary-main hover:bg-primary-main hover:text-border-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main"
-                onClick={closeProjectPreview}
-                type="button"
-              >
-                <Icon className="size-4" name="close" />
-              </button>
-            </div>
-
-            {/* Scrollable Modal Body (Lenis-safe) */}
-            <div
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 md:px-8 md:py-6"
-              data-lenis-prevent
-            >
-              <div className="aspect-[16/9] w-full overflow-hidden rounded-card-md border border-border-30 bg-border-10">
-                {previewItem.imageSrc ? (
-                  <img
-                    alt={previewItem.imageAlt}
-                    className="size-full scale-[1.03] object-cover object-center"
-                    src={previewItem.imageSrc}
-                  />
-                ) : (
-                  <TypographicCover item={previewItem} />
-                )}
-              </div>
-
-              <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-border-30 py-3.5 sm:grid-cols-3">
-                <div>
-                  <dt className="text-body-xs-regular uppercase tracking-wider text-body-60">
-                    Client
-                  </dt>
-                  <dd className="mt-1 text-body-m-regular text-title-100">
-                    {previewItem.client}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-body-xs-regular uppercase tracking-wider text-body-60">
-                    Role
-                  </dt>
-                  <dd className="mt-1 text-body-m-regular text-title-100">
-                    {previewItem.role}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-body-xs-regular uppercase tracking-wider text-body-60">
-                    Status
-                  </dt>
-                  <dd className="mt-1 text-body-m-regular text-title-100">
-                    {previewItem.statusLabel}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="mt-5 text-body-m-regular leading-relaxed text-title-90 md:text-body-l-regular">
-                {previewItem.overview}
-              </p>
-
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <h3 className="text-body-xs-regular uppercase tracking-widest text-body-60">
-                    Highlights
-                  </h3>
-                  <ul className="mt-2.5 flex flex-col gap-2">
-                    {previewItem.highlights.map((highlight) => (
-                      <li
-                        className="flex items-start gap-2.5 text-body-s-regular leading-relaxed text-body-70 md:text-body-m-regular"
-                        key={highlight}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 size-1 shrink-0 rounded-full bg-primary-main"
-                        />
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="text-body-xs-regular uppercase tracking-widest text-body-60">
-                    Deliverables
-                  </h3>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {previewItem.deliverables.map((deliverable) => (
-                      <span
-                        className="rounded-full border border-border-30 bg-border-20 px-3 py-1 text-body-xs-regular text-title-90"
-                        key={deliverable}
-                      >
-                        {deliverable}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Sticky Modal Footer */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-border-30 bg-border-10 px-6 py-4 md:px-8">
-              <p className="text-body-s-regular text-body-60">
-                Full case study coming soon.
-              </p>
-              <Button onClick={closeProjectPreview} variant="outline">
-                Close preview
-              </Button>
-            </div>
-          </>
-        )}
-      </dialog>
+      <WorkPreviewDialog item={previewItem} onClose={closeProjectPreview} />
     </article>
   )
 }

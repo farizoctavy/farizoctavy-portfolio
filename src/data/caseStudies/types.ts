@@ -77,6 +77,7 @@ export interface CaseStudyContent {
     eyebrow: string
     titleLines: [string, string]
     href: string
+    workId?: string
     thumbnail: CaseStudyMedia
   }
 }

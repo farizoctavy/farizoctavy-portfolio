@@ -45,7 +45,14 @@ export function Logo({
       href={getAppHref(href)}
       onClick={handleClick}
     >
-      <img alt="" className="size-8 object-contain lg:size-10" src={iconSrc} />
+      <img
+        alt=""
+        className="size-8 object-contain lg:size-10"
+        decoding="async"
+        height={40}
+        src={iconSrc}
+        width={40}
+      />
       <span className="text-body-xl-regular whitespace-nowrap text-body-60">
         <span className="logo-name">{name}</span>
         <span className="logo-name" aria-hidden="true">

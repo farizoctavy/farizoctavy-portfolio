@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { cn } from '@/lib/utils'
@@ -14,8 +14,10 @@ export interface PressureWordmarkProps {
 
 export function PressureWordmark({ className, text }: PressureWordmarkProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
+  const shellRef = useRef<HTMLDivElement>(null)
   const [isReady, setIsReady] = useState(false)
   const [supportsPressure, setSupportsPressure] = useState(false)
+  const [isNearViewport, setIsNearViewport] = useState(false)
 
   useEffect(() => {
     const media = window.matchMedia('(hover: hover) and (pointer: fine)')
@@ -30,7 +32,28 @@ export function PressureWordmark({ className, text }: PressureWordmarkProps) {
     return () => media.removeEventListener('change', update)
   }, [])
 
-  const interactive = isReady && supportsPressure && !prefersReducedMotion
+  useEffect(() => {
+    const node = shellRef.current
+    if (!node || isNearViewport) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsNearViewport(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '320px 0px' },
+    )
+    observer.observe(node)
+
+    return () => observer.disconnect()
+  }, [isNearViewport])
+
+  const interactive =
+    isNearViewport && isReady && supportsPressure && !prefersReducedMotion
 
   const fallback = (
     <span className="footer-wordmark-fallback absolute inset-0 flex items-center whitespace-nowrap text-border-10">
@@ -42,6 +65,7 @@ export function PressureWordmark({ className, text }: PressureWordmarkProps) {
     <div
       aria-hidden="true"
       className={cn('footer-wordmark-shell relative w-full overflow-visible', className)}
+      ref={shellRef}
     >
       {interactive ? (
         <Suspense fallback={fallback}>

@@ -1,7 +1,7 @@
-import kpiCodelabsImage from '@/assets/KPI CodeLabs 2026.png'
-import parcelinImage from '@/assets/Parcelin Mobile App.png'
-import parcelinHeroImage from '@/assets/projects/parcelin/02-hero-showcase.jpg'
-import unikomImage from '@/assets/UNIKOM Perlengkapan.png'
+import kpiCodelabsImage from '@/assets/KPI CodeLabs 2026.webp'
+import parcelinImage from '@/assets/Parcelin Mobile App.webp'
+import parcelinHeroImage from '@/assets/projects/parcelin/02-hero-showcase.webp'
+import unikomImage from '@/assets/UNIKOM Perlengkapan.webp'
 
 export type WorkCategory =
   | 'All'

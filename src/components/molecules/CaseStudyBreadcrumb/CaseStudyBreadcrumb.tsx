@@ -41,6 +41,7 @@ export interface CaseStudyBreadcrumbProps {
   mobileDockExtension?: ReactNode
   nextProjectHref?: string
   nextProjectTitle?: string
+  onNextProjectClick?: (triggerEl: HTMLElement) => void
   parents?: BreadcrumbParentLink[]
   sections: BreadcrumbSectionItem[]
 }
@@ -103,6 +104,7 @@ export function CaseStudyBreadcrumb({
   mobileDockExtension,
   nextProjectHref,
   nextProjectTitle,
+  onNextProjectClick,
   parents = DEFAULT_PARENTS,
   sections,
 }: CaseStudyBreadcrumbProps) {
@@ -454,15 +456,32 @@ export function CaseStudyBreadcrumb({
                   </button>
 
                   {nextProjectHref && nextProjectTitle && (
-                    <a
-                      className="inline-flex max-w-[11.5rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10 hover:text-title-100 focus-visible:outline-2 focus-visible:outline-primary-main"
-                      href={getAppHref(nextProjectHref)}
-                      onClick={(event) =>
-                        handleInternalLink(event, nextProjectHref)
-                      }
-                    >
-                      <span className="truncate">Next: {nextProjectTitle}</span>
-                    </a>
+                    onNextProjectClick ? (
+                      <button
+                        className="inline-flex max-w-[11.5rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10 hover:text-title-100 focus-visible:outline-2 focus-visible:outline-primary-main"
+                        onClick={(event) => {
+                          setIsRailOpen(false)
+                          onNextProjectClick(event.currentTarget)
+                        }}
+                        type="button"
+                      >
+                        <span className="truncate">
+                          Next: {nextProjectTitle}
+                        </span>
+                      </button>
+                    ) : (
+                      <a
+                        className="inline-flex max-w-[11.5rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10 hover:text-title-100 focus-visible:outline-2 focus-visible:outline-primary-main"
+                        href={getAppHref(nextProjectHref)}
+                        onClick={(event) =>
+                          handleInternalLink(event, nextProjectHref)
+                        }
+                      >
+                        <span className="truncate">
+                          Next: {nextProjectTitle}
+                        </span>
+                      </a>
+                    )
                   )}
                 </div>
               </motion.div>
@@ -637,19 +656,40 @@ export function CaseStudyBreadcrumb({
                   </button>
 
                   {nextProjectHref && nextProjectTitle && (
-                    <a
-                      className="touch-target inline-flex max-w-[13rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10"
-                      href={getAppHref(nextProjectHref)}
-                      onClick={(event) =>
-                        handleInternalLink(event, nextProjectHref)
-                      }
-                    >
-                      <span className="truncate">Next: {nextProjectTitle}</span>
-                      <ChevronRightIcon
-                        aria-hidden="true"
-                        className="size-3.5 shrink-0"
-                      />
-                    </a>
+                    onNextProjectClick ? (
+                      <button
+                        className="touch-target inline-flex max-w-[13rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10"
+                        onClick={(event) => {
+                          setIsMobileDrawerOpen(false)
+                          onNextProjectClick(event.currentTarget)
+                        }}
+                        type="button"
+                      >
+                        <span className="truncate">
+                          Next: {nextProjectTitle}
+                        </span>
+                        <ChevronRightIcon
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0"
+                        />
+                      </button>
+                    ) : (
+                      <a
+                        className="touch-target inline-flex max-w-[13rem] items-center gap-1 truncate rounded-full px-3 py-1.5 text-body-s-regular text-title-90 transition-colors hover:bg-border-10"
+                        href={getAppHref(nextProjectHref)}
+                        onClick={(event) =>
+                          handleInternalLink(event, nextProjectHref)
+                        }
+                      >
+                        <span className="truncate">
+                          Next: {nextProjectTitle}
+                        </span>
+                        <ChevronRightIcon
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0"
+                        />
+                      </a>
+                    )
                   )}
                 </div>
               </motion.div>

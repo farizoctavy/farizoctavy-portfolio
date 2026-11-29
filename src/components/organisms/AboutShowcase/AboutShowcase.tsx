@@ -107,9 +107,13 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
           alt={content.hero.imageAlt}
           animate={{ opacity: 1, scale: 1 }}
           className="absolute inset-0 h-full w-full object-cover object-center grayscale"
+          decoding="async"
+          fetchPriority="high"
+          height={720}
           initial={prefersReducedMotion ? false : { opacity: 0.4, scale: 1.05 }}
           src={content.hero.imageSrc}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          width={1080}
         />
 
         <div
@@ -192,6 +196,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
         <img
           alt={content.thesis.editorialPhoto.imageAlt}
           className="absolute inset-0 h-full w-full object-cover object-center"
+          decoding="async"
           loading="lazy"
           src={content.thesis.editorialPhoto.imageSrc}
         />
@@ -232,7 +237,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                     className="flex flex-col gap-1 border-b border-border-30 py-4"
                     key={row.label}
                   >
-                    <dt className="text-body-xs-regular uppercase tracking-wide text-body-60">
+                    <dt className="text-body-xs-regular uppercase tracking-wide text-body-70">
                       {row.label}
                     </dt>
                     <dd className="text-body-l-regular text-title-100">
@@ -247,7 +252,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                 variants={revealItemVariants}
               >
                 <div className="relative">
-                  <span className="mb-3 block text-body-s-regular text-body-60 md:absolute md:top-2 md:left-0 md:mb-0">
+                  <span className="mb-3 block text-body-s-regular text-body-70 md:absolute md:top-2 md:left-0 md:mb-0">
                     {content.profile.label}
                   </span>
                   <h2
@@ -269,7 +274,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                 className="lg:col-span-7"
                 variants={revealItemVariants}
               >
-                <h3 className="text-body-s-regular uppercase tracking-wide text-body-60">
+                <h3 className="text-body-s-regular uppercase tracking-wide text-body-70">
                   {content.profile.recognitionHeading}
                 </h3>
                 <ul className="mt-6 border-t border-border-30">
@@ -282,7 +287,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                         <p className="text-body-l-regular text-title-100 md:text-body-xl-regular">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-body-s-regular text-body-60">
+                        <p className="mt-0.5 text-body-s-regular text-body-70">
                           {item.organization}
                         </p>
                       </div>
@@ -298,7 +303,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                 className="lg:col-span-4 lg:col-start-9"
                 variants={revealItemVariants}
               >
-                <h3 className="text-body-s-regular uppercase tracking-wide text-body-60">
+                <h3 className="text-body-s-regular uppercase tracking-wide text-body-70">
                   {content.profile.educationHeading}
                 </h3>
 
@@ -309,13 +314,13 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                   <p className="mt-1 text-body-l-regular text-title-90">
                     {content.profile.education.degree}
                   </p>
-                  <p className="mt-1 text-body-s-regular text-body-60">
+                  <p className="mt-1 text-body-s-regular text-body-70">
                     {content.profile.education.period}
                   </p>
                 </div>
 
                 <div className="mt-8 border-t border-border-30 pt-5">
-                  <p className="text-body-xs-regular uppercase tracking-wide text-body-60">
+                  <p className="text-body-xs-regular uppercase tracking-wide text-body-70">
                     {content.profile.education.gpaLabel}
                   </p>
                   <p className="mt-1 text-h4-bold font-normal tracking-tight text-title-100">
@@ -338,7 +343,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
           <div className="content-container">
             <div className="grid gap-10 lg:grid-cols-12">
               <div className="lg:col-span-3">
-                <p className="text-body-s-regular uppercase tracking-wide text-body-60">
+                <p className="text-body-s-regular uppercase tracking-wide text-body-70">
                   {content.experience.label}
                 </p>
                 <h2
@@ -428,7 +433,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                           >
                             <div className="grid gap-6 px-4 py-6 md:grid-cols-12 md:px-6 md:py-8">
                               <div className="md:col-span-7">
-                                <p className="text-body-s-regular text-body-60 md:hidden">
+                                <p className="text-body-s-regular text-title-80 md:hidden">
                                   {row.role} · {row.location}
                                 </p>
                                 <p className="mt-1 text-body-l-regular leading-relaxed text-title-90 md:mt-0">
@@ -438,7 +443,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                               <ul className="flex flex-col gap-2 md:col-span-5">
                                 {row.highlights.map((highlight) => (
                                   <li
-                                    className="flex items-start gap-2.5 text-body-m-regular text-body-70"
+                                    className="flex items-start gap-2.5 text-body-m-regular text-title-80"
                                     key={highlight}
                                   >
                                     <span

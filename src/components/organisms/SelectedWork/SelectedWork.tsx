@@ -71,7 +71,6 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
               variants={revealItemVariants}
             >
               <a
-                aria-label={`${project.title}, ${project.statusLabel}`}
                 className="group grid grid-cols-1 items-stretch gap-7 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main md:gap-9 lg:grid-cols-12 lg:gap-10"
                 href={getAppHref(targetHref)}
                 onClick={(event) => handleProjectClick(event, targetHref)}
@@ -83,8 +82,10 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                       alt={project.imageAlt}
                       className="block size-full scale-[1.03] object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-[1.03]"
                       decoding="async"
+                      height={507}
                       loading={index === 0 ? 'eager' : 'lazy'}
                       src={project.imageSrc}
+                      width={900}
                     />
                   ) : (
                     <div className="flex size-full items-center justify-center bg-primary-main p-6 text-border-10">

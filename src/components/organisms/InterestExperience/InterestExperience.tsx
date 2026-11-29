@@ -151,6 +151,8 @@ function FloatingBackdropItem({
             'h-full w-full object-cover object-center',
             planeStyle.imageClass,
           )}
+          decoding="async"
+          fetchPriority="low"
           loading="lazy"
           src={item.imageSrc}
         />
@@ -269,6 +271,7 @@ function StageLayer({
         'absolute inset-0 flex flex-col items-center justify-center px-5 pt-20 pb-20 will-change-transform md:px-8 md:pt-24 md:pb-24',
         isInteractive ? 'pointer-events-auto z-10' : 'pointer-events-none z-0',
       )}
+      inert={!isInteractive}
       style={{ opacity, scale, x, y }}
     >
       {children}

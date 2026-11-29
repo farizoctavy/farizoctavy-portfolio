@@ -1,13 +1,13 @@
-import bannerImg from '@/assets/projects/parcelin/01-banner.png'
-import heroShowcaseImg from '@/assets/projects/parcelin/02-hero-showcase.jpg'
-import empathizeResearchImg from '@/assets/projects/parcelin/03-empathize-research.png'
-import defineMatrixImg from '@/assets/projects/parcelin/04-define-matrix.png'
-import ideateJourneyImg from '@/assets/projects/parcelin/05-ideate-journey.png'
-import prototypeUiImg from '@/assets/projects/parcelin/06-prototype-ui.png'
-import testTambahProdukImg from '@/assets/projects/parcelin/07-test-tambah-produk.png'
-import testTerimaPesananImg from '@/assets/projects/parcelin/08-test-terima-pesanan.png'
-import outcomeRoadmapImg from '@/assets/projects/parcelin/09-outcome-roadmap.jpg'
-import nextProjectThumb from '@/assets/KPI CodeLabs 2026.png'
+import bannerImg from '@/assets/projects/parcelin/01-banner.webp'
+import heroShowcaseImg from '@/assets/projects/parcelin/02-hero-showcase.webp'
+import empathizeResearchImg from '@/assets/projects/parcelin/03-empathize-research.webp'
+import defineMatrixImg from '@/assets/projects/parcelin/04-define-matrix.webp'
+import ideateJourneyImg from '@/assets/projects/parcelin/05-ideate-journey.webp'
+import prototypeUiImg from '@/assets/projects/parcelin/06-prototype-ui.webp'
+import testTambahProdukImg from '@/assets/projects/parcelin/07-test-tambah-produk.webp'
+import testTerimaPesananImg from '@/assets/projects/parcelin/08-test-terima-pesanan.webp'
+import outcomeRoadmapImg from '@/assets/projects/parcelin/09-outcome-roadmap.webp'
+import nextProjectThumb from '@/assets/KPI CodeLabs 2026.webp'
 
 import type { CaseStudyContent, CaseStudyMedia } from './types'
 
@@ -331,6 +331,7 @@ export const parcelinCaseStudy: CaseStudyContent = {
     eyebrow: 'Next work',
     titleLines: ['KPI CodeLabs', '2026'],
     href: '/work',
+    workId: 'kpi-codelabs',
     thumbnail: {
       id: 'next-kpi-codelabs',
       src: nextProjectThumb,

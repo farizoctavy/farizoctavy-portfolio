@@ -15,7 +15,9 @@ import {
 } from '@/components/molecules/CaseStudyBreadcrumb'
 import { DesignPlansViewer } from '@/components/molecules/DesignPlansViewer'
 import { OdometerFigure } from '@/components/molecules/OdometerFigure'
+import { WorkPreviewDialog } from '@/components/molecules/WorkPreviewDialog'
 import type { CaseStudyContent } from '@/data/caseStudies'
+import { workContent, type WorkItem } from '@/data/work'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
@@ -31,8 +33,31 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const [galleryMode, setGalleryMode] = useState<GalleryMode>('detail')
   const [sliderIndex, setSliderIndex] = useState(0)
+  const [previewItem, setPreviewItem] = useState<WorkItem | null>(null)
 
   const gallerySectionRef = useRef<HTMLElement>(null)
+  const lastPreviewTriggerRef = useRef<HTMLElement | null>(null)
+
+  const nextWorkPreview = useMemo(() => {
+    if (!content.nextProject.workId) {
+      return null
+    }
+    const found = workContent.items.find(
+      (item) => item.id === content.nextProject.workId,
+    )
+    return found && !found.hasCaseStudy ? found : null
+  }, [content.nextProject.workId])
+
+  const openNextPreview = (triggerEl: HTMLElement) => {
+    if (!nextWorkPreview) return
+    lastPreviewTriggerRef.current = triggerEl
+    setPreviewItem(nextWorkPreview)
+  }
+
+  const closeNextPreview = () => {
+    setPreviewItem(null)
+    lastPreviewTriggerRef.current?.focus()
+  }
   const isGalleryInView = useInView(gallerySectionRef, {
     margin: '-18% 0px -18% 0px',
   })
@@ -157,6 +182,7 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
         }
         nextProjectHref={content.nextProject.href}
         nextProjectTitle={nextProjectTitle}
+        onNextProjectClick={nextWorkPreview ? openNextPreview : undefined}
         sections={breadcrumbSections}
       />
 
@@ -198,19 +224,17 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
           </div>
 
           {/* Uncropped Natural-Ratio Hero Visual Fitting Cleanly Within Initial Viewport */}
-          <motion.div
-            className="mx-auto w-fit max-w-full overflow-hidden border border-border-30 bg-border-10"
-            variants={revealItemVariants}
-          >
-            <motion.img
+          <div className="mx-auto w-fit max-w-full overflow-hidden border border-border-30 bg-border-10">
+            <img
               alt={content.heroImage.alt}
-              animate={{ opacity: 1, scale: 1 }}
               className="block h-auto max-h-[calc(100svh-17.5rem)] w-auto max-w-full lg:max-h-[calc(100svh-20.5rem)]"
-              initial={prefersReducedMotion ? false : { opacity: 0.45, scale: 1.02 }}
+              decoding="async"
+              fetchPriority="high"
+              height={1080}
               src={content.heroImage.src}
-              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+              width={1920}
             />
-          </motion.div>
+          </div>
         </motion.div>
       </section>
 
@@ -721,62 +745,88 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
           aria-label="Next project"
           className="content-container border-t border-border-30 pt-20 pb-28 md:pt-28 md:pb-32 lg:py-36"
         >
-          <a
-            className="group inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
-            href={getAppHref(content.nextProject.href)}
-            onClick={(event) =>
-              handleInternalLink(event, content.nextProject.href)
-            }
-          >
-            <span className="block text-body-m-regular text-body-60">
-              {content.nextProject.eyebrow}
-            </span>
-
-            <div className="mt-5 flex flex-col items-start gap-6 sm:flex-row sm:items-center md:gap-8">
-              {/* Thumbnail with Vision Mansion scale(1.035) -> scale(1) hover */}
-              <div className="w-44 shrink-0 overflow-hidden border-2 border-border-30 bg-border-10 md:w-60">
-                <img
-                  alt={content.nextProject.thumbnail.alt}
-                  className="block h-auto w-full scale-[1.035] transition-transform duration-700 ease-out group-hover:scale-100"
-                  loading="lazy"
-                  src={content.nextProject.thumbnail.src}
-                />
-              </div>
-
-              {/* Dual-layer Vertical Text-Wipe Hover Title */}
-              <div className="relative overflow-hidden">
-                <h2 className="text-[clamp(2rem,5.5vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-title-100 transition-transform duration-500 ease-out group-hover:-translate-y-full">
-                  <span className="block">
-                    {content.nextProject.titleLines[0]}
-                  </span>
-                  <span className="inline-flex items-center gap-3">
-                    <span>{content.nextProject.titleLines[1]}</span>
-                    <ArrowUpRightIcon
-                      aria-hidden="true"
-                      className="size-7 md:size-10"
-                    />
-                  </span>
-                </h2>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 block translate-y-full text-[clamp(2rem,5.5vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-title-100 transition-transform duration-500 ease-out group-hover:translate-y-0"
-                >
-                  <span className="block">
-                    {content.nextProject.titleLines[0]}
-                  </span>
-                  <span className="inline-flex items-center gap-3">
-                    <span>{content.nextProject.titleLines[1]}</span>
-                    <ArrowUpRightIcon
-                      aria-hidden="true"
-                      className="size-7 md:size-10"
-                    />
-                  </span>
+          {(() => {
+            const nextInner = (
+              <>
+                <span className="block text-body-m-regular text-body-70">
+                  {content.nextProject.eyebrow}
                 </span>
-              </div>
-            </div>
-          </a>
+
+                <div className="mt-5 flex flex-col items-start gap-6 sm:flex-row sm:items-center md:gap-8">
+                  <div className="aspect-[16/9] w-44 shrink-0 overflow-hidden rounded-card-md border border-border-30 bg-border-10 md:w-60">
+                    <img
+                      alt={content.nextProject.thumbnail.alt}
+                      className="block size-full scale-[1.03] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-[1.03]"
+                      decoding="async"
+                      height={507}
+                      loading="lazy"
+                      src={content.nextProject.thumbnail.src}
+                      width={900}
+                    />
+                  </div>
+
+                  {/* Dual-layer Vertical Text-Wipe Hover Title */}
+                  <div className="relative overflow-hidden text-left">
+                    <h2 className="text-[clamp(2rem,5.5vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-title-100 transition-transform duration-500 ease-out group-hover:-translate-y-full motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                      <span className="block">
+                        {content.nextProject.titleLines[0]}
+                      </span>
+                      <span className="inline-flex items-center gap-3">
+                        <span>{content.nextProject.titleLines[1]}</span>
+                        <ArrowUpRightIcon
+                          aria-hidden="true"
+                          className="size-7 md:size-10"
+                        />
+                      </span>
+                    </h2>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 block translate-y-full text-[clamp(2rem,5.5vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-title-100 transition-transform duration-500 ease-out group-hover:translate-y-0 motion-reduce:hidden"
+                    >
+                      <span className="block">
+                        {content.nextProject.titleLines[0]}
+                      </span>
+                      <span className="inline-flex items-center gap-3">
+                        <span>{content.nextProject.titleLines[1]}</span>
+                        <ArrowUpRightIcon
+                          aria-hidden="true"
+                          className="size-7 md:size-10"
+                        />
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </>
+            )
+
+            if (nextWorkPreview) {
+              return (
+                <button
+                  className="group inline-block text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
+                  onClick={(event) => openNextPreview(event.currentTarget)}
+                  type="button"
+                >
+                  {nextInner}
+                </button>
+              )
+            }
+
+            return (
+              <a
+                className="group inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-main"
+                href={getAppHref(content.nextProject.href)}
+                onClick={(event) =>
+                  handleInternalLink(event, content.nextProject.href)
+                }
+              >
+                {nextInner}
+              </a>
+            )
+          })()}
         </section>
       </div>
+
+      <WorkPreviewDialog item={previewItem} onClose={closeNextPreview} />
     </article>
   )
 }

@@ -1,22 +1,43 @@
-import { About } from '@/pages/About'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { Home } from '@/pages/Home'
-import { MyInterest } from '@/pages/MyInterest'
-import { ProjectDetail } from '@/pages/ProjectDetail'
-import { Work } from '@/pages/Work'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+
 import { SplashScreen } from '@/components/organisms/SplashScreen'
-import { SPLASH_COMPLETE_EVENT } from '@/hooks/useSplashComplete'
 import { useCurrentPath } from '@/hooks/useCurrentPath'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { SPLASH_COMPLETE_EVENT } from '@/hooks/useSplashComplete'
 import { useSplashTrigger } from '@/hooks/useSplashTrigger'
 import { registerLenis } from '@/lib/scroll'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+
+const Home = lazy(() =>
+  import('@/pages/Home').then((m) => ({ default: m.Home })),
+)
+const Work = lazy(() =>
+  import('@/pages/Work').then((m) => ({ default: m.Work })),
+)
+const About = lazy(() =>
+  import('@/pages/About').then((m) => ({ default: m.About })),
+)
+const MyInterest = lazy(() =>
+  import('@/pages/MyInterest').then((m) => ({ default: m.MyInterest })),
+)
+const ProjectDetail = lazy(() =>
+  import('@/pages/ProjectDetail').then((m) => ({ default: m.ProjectDetail })),
+)
+const UnderDevelopmentPage = lazy(() =>
+  import('@/pages/UnderDevelopment').then((m) => ({
+    default: m.UnderDevelopmentPage,
+  })),
+)
 
 gsap.registerPlugin(ScrollTrigger)
 
+const routeFallback = <div aria-busy="true" className="min-h-dvh bg-border-10" />
+
 export function App() {
   const pathname = useCurrentPath()
+  const prefersReducedMotion = usePrefersReducedMotion()
   const normalizedPath = pathname.replace(/\/+$/, '') || '/'
   const isHome = normalizedPath === '/'
   const workSlug = normalizedPath.startsWith('/work/')
@@ -24,14 +45,6 @@ export function App() {
     : null
   const lenisRef = useRef<Lenis | null>(null)
   const { complete, shouldPlay } = useSplashTrigger(isHome)
-  const Page =
-    normalizedPath === '/work'
-      ? Work
-      : normalizedPath === '/about'
-        ? About
-        : normalizedPath === '/my-interest'
-          ? MyInterest
-          : Home
 
   useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual'
@@ -40,6 +53,11 @@ export function App() {
   }, [pathname])
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      registerLenis(null)
+      return
+    }
+
     const lenis = new Lenis({
       autoRaf: false,
       stopInertiaOnNavigate: true,
@@ -64,7 +82,7 @@ export function App() {
       lenis.destroy()
       lenisRef.current = null
     }
-  }, [])
+  }, [prefersReducedMotion])
 
   useEffect(() => {
     if (shouldPlay) {
@@ -80,10 +98,29 @@ export function App() {
     window.dispatchEvent(new Event(SPLASH_COMPLETE_EVENT))
   }, [isHome, shouldPlay])
 
+  const renderPage = () => {
+    if (workSlug) {
+      return <ProjectDetail slug={workSlug} />
+    }
+    if (normalizedPath === '/') {
+      return <Home />
+    }
+    if (normalizedPath === '/work') {
+      return <Work />
+    }
+    if (normalizedPath === '/about') {
+      return <About />
+    }
+    if (normalizedPath === '/my-interest') {
+      return <MyInterest />
+    }
+    return <UnderDevelopmentPage pageName="404" />
+  }
+
   return (
     <>
       {isHome && shouldPlay && <SplashScreen onComplete={complete} />}
-      {workSlug ? <ProjectDetail slug={workSlug} /> : <Page />}
+      <Suspense fallback={routeFallback}>{renderPage()}</Suspense>
     </>
   )
 }

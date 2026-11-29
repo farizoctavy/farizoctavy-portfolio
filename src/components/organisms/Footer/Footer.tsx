@@ -10,7 +10,7 @@ import {
   revealItemVariants,
 } from '@/lib/motion'
 import { motion } from 'motion/react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 const TextCursor = lazy(() => import('@/components/vendor/reactbits/TextCursor'))
 
@@ -21,7 +21,9 @@ export interface FooterProps {
 export function Footer({ content }: FooterProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const splashComplete = useSplashComplete()
+  const footerRef = useRef<HTMLElement>(null)
   const [hasFinePointer, setHasFinePointer] = useState(false)
+  const [isNearViewport, setIsNearViewport] = useState(false)
 
   useEffect(() => {
     const media = window.matchMedia(
@@ -35,9 +37,33 @@ export function Footer({ content }: FooterProps) {
     return () => media.removeEventListener('change', updatePointer)
   }, [])
 
+  useEffect(() => {
+    const node = footerRef.current
+    if (!node || isNearViewport) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsNearViewport(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '320px 0px' },
+    )
+    observer.observe(node)
+
+    return () => observer.disconnect()
+  }, [isNearViewport])
+
   return (
-    <footer className="relative z-10 bg-primary-main text-border-10" id="contact">
-      {hasFinePointer && !prefersReducedMotion && (
+    <footer
+      className="relative z-10 bg-primary-main text-border-10"
+      id="contact"
+      ref={footerRef}
+    >
+      {isNearViewport && hasFinePointer && !prefersReducedMotion && (
         <Suspense fallback={null}>
           <TextCursor
             className="absolute inset-0 z-0 hidden md:block"

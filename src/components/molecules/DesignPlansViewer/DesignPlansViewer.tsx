@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import type { CaseStudyPlanSlide } from '@/data/caseStudies'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface DesignPlansViewerProps {
@@ -27,13 +28,20 @@ export function DesignPlansViewer({
     if (!isZoomed) {
       return
     }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    pauseSmoothScroll()
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsZoomed(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      resumeSmoothScroll()
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isZoomed])
 
   if (!currentSlide) {
@@ -78,6 +86,7 @@ export function DesignPlansViewer({
                   alt={currentSlide.image.alt}
                   animate={{ opacity: 1, scale: 1 }}
                   className="block h-auto w-full bg-border-10"
+                  decoding="async"
                   exit={{ opacity: 0, scale: 0.99 }}
                   initial={
                     prefersReducedMotion
@@ -85,6 +94,7 @@ export function DesignPlansViewer({
                       : { opacity: 0, scale: 1.015 }
                   }
                   key={currentSlide.id}
+                  loading="lazy"
                   src={currentSlide.image.src}
                   transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 />
