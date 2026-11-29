@@ -1,8 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { cn } from '@/lib/utils'
 
 const ShapeGrid = lazy(() => import('@/components/vendor/reactbits/ShapeGrid'))
+
+export interface BackgroundProps {
+  className?: string
+  paused?: boolean
+  positioning?: 'fixed' | 'absolute'
+}
 
 interface BackgroundPalette {
   hoverColor: string
@@ -14,7 +21,11 @@ interface BackgroundPalette {
 const readToken = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
-export function Background() {
+export function Background({
+  className,
+  paused = false,
+  positioning = 'fixed',
+}: BackgroundProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const [isCoarsePointer, setIsCoarsePointer] = useState(false)
   const [palette, setPalette] = useState<BackgroundPalette | null>(null)
@@ -39,14 +50,18 @@ export function Background() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className={cn(
+        'pointer-events-none inset-0 z-0 overflow-hidden',
+        positioning === 'absolute' ? 'absolute' : 'fixed',
+        className,
+      )}
     >
       {palette && (
         <Suspense fallback={null}>
           <ShapeGrid
             backgroundColor="transparent"
             cellSize={isCoarsePointer ? 64 : 76}
-            clickCascade={!isCoarsePointer && !prefersReducedMotion}
+            clickCascade={!isCoarsePointer && !prefersReducedMotion && !paused}
             direction="diagonal"
             dpr={isCoarsePointer ? 1 : undefined}
             fade={0.85}
@@ -58,6 +73,7 @@ export function Background() {
             lineColor={palette.lineColor}
             lineWidth={0.75}
             opacity={palette.opacity}
+            paused={paused}
             radius={isCoarsePointer ? 0.85 : 1.1}
             shape="square"
             speed={isCoarsePointer ? 0.12 : 0.2}

@@ -8,6 +8,7 @@ export interface MainLayoutProps {
   bleedTop?: boolean
   children: ReactNode
   header?: ReactNode
+  showBackground?: boolean
   showFooter?: boolean
 }
 
@@ -15,11 +16,12 @@ export function MainLayout({
   bleedTop = false,
   children,
   header,
+  showBackground = true,
   showFooter = true,
 }: MainLayoutProps) {
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-border-10 text-title-100" id="top">
-      <Background />
+      {showBackground && <Background />}
       {header}
       <main
         className={

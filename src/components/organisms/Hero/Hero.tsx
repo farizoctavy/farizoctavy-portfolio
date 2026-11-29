@@ -1,4 +1,10 @@
-import { lazy, Suspense, type FocusEvent, type PointerEvent } from 'react'
+import {
+  lazy,
+  Suspense,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { motion } from 'motion/react'
 
 import { Badge } from '@/components/atoms/Badge'
@@ -12,23 +18,31 @@ import type { HeroContent } from '@/data/hero'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRollingText } from '@/hooks/useRollingText'
 import { useSplashComplete } from '@/hooks/useSplashComplete'
-import { cn } from '@/lib/utils'
 import {
   revealContainerVariants,
   revealItemVariants,
 } from '@/lib/motion'
+import { scrollToTop } from '@/lib/scroll'
+import { cn } from '@/lib/utils'
 
 const RotatingText = lazy(() => import('@/components/vendor/reactbits/RotatingText'))
 
 export interface HeroProps {
+  background?: ReactNode
   content: HeroContent
 }
 
-export function Hero({ content }: HeroProps) {
+export function Hero({ background, content }: HeroProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const splashComplete = useSplashComplete()
   const workRoll = useRollingText()
   const contactRoll = useRollingText()
+
+  const ensureHeroVisibleOnFocus = () => {
+    if (window.scrollY > 0) {
+      scrollToTop(prefersReducedMotion)
+    }
+  }
 
   const handleWorkPointerEnter = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== 'touch') {
@@ -38,6 +52,7 @@ export function Hero({ content }: HeroProps) {
 
   const handleWorkFocus = (event: FocusEvent<HTMLElement>) => {
     if (event.currentTarget.matches(':focus-visible')) {
+      ensureHeroVisibleOnFocus()
       workRoll.play()
     }
   }
@@ -50,26 +65,30 @@ export function Hero({ content }: HeroProps) {
 
   const handleContactFocus = (event: FocusEvent<HTMLElement>) => {
     if (event.currentTarget.matches(':focus-visible')) {
+      ensureHeroVisibleOnFocus()
       contactRoll.play()
     }
   }
 
   return (
-    <motion.section
+    <section
       aria-labelledby="hero-title"
       className={cn(
-        'relative -top-6 content-container flex min-h-[calc(100svh-var(--header-height))] flex-col items-center justify-center py-12 text-center md:top-0 md:py-16 lg:py-20',
+        'sticky top-0 z-0 flex h-svh min-h-[34rem] w-full flex-col overflow-hidden bg-border-10 pt-[var(--main-padding-top)] lg:pt-[var(--main-padding-top-lg)]',
         !splashComplete && 'invisible',
       )}
-      key={splashComplete ? 'splash-complete' : 'splash-pending'}
-      animate={prefersReducedMotion ? 'visible' : undefined}
-      initial={prefersReducedMotion ? false : 'hidden'}
-      variants={revealContainerVariants}
-      viewport={{ amount: 0.2, once: false }}
-      whileInView={
-        splashComplete && !prefersReducedMotion ? 'visible' : undefined
-      }
     >
+      {background}
+
+      <motion.div
+        animate={
+          prefersReducedMotion || splashComplete ? 'visible' : 'hidden'
+        }
+        className="content-container relative -top-6 z-10 flex flex-1 flex-col items-center justify-center py-12 text-center md:top-0 md:py-16 lg:py-20"
+        initial={prefersReducedMotion ? false : 'hidden'}
+        key={splashComplete ? 'splash-complete' : 'splash-pending'}
+        variants={revealContainerVariants}
+      >
       <motion.div variants={revealItemVariants}>
         <Badge dot>{content.badge}</Badge>
       </motion.div>
@@ -157,6 +176,7 @@ export function Hero({ content }: HeroProps) {
           </RollingText>
         </Button>
       </motion.div>
-    </motion.section>
+      </motion.div>
+    </section>
   )
 }

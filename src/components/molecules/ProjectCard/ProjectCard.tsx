@@ -66,13 +66,13 @@ export function ProjectCard({ index = 0, project }: ProjectCardProps) {
       >
         <div
           aria-label={project.imageSrc ? undefined : `${project.title} thumbnail coming soon`}
-          className="aspect-[16/9] overflow-hidden bg-border-20"
+          className="aspect-[16/9] overflow-hidden rounded-card-md border border-border-30 bg-border-10"
           role={project.imageSrc ? undefined : 'img'}
         >
           {project.imageSrc ? (
             <img
               alt={project.imageAlt}
-              className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              className="size-full scale-[1.03] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-[1.03]"
               decoding="async"
               loading={index === 0 ? 'eager' : 'lazy'}
               src={project.imageSrc}

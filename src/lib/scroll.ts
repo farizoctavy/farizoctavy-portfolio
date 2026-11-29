@@ -6,6 +6,14 @@ export function registerLenis(instance: Lenis | null) {
   activeLenis = instance
 }
 
+export function pauseSmoothScroll() {
+  activeLenis?.stop()
+}
+
+export function resumeSmoothScroll() {
+  activeLenis?.start()
+}
+
 export function scrollToTop(prefersReducedMotion = false) {
   if (activeLenis) {
     activeLenis.scrollTo(
