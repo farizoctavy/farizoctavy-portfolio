@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-export default defineConfig(({ mode }) => ({
-  base: mode === 'production' ? '/farizoctavy-portfolio/' : '/',
+export default defineConfig({
+  base: '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -15,4 +15,4 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 5173,
   },
-}))
+})
