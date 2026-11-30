@@ -1,7 +1,10 @@
 import { useRef, useState, type MouseEvent } from 'react'
-import { ArrowDownIcon, ArrowUpRightIcon } from '@heroicons/react/24/outline'
 import {
-  AnimatePresence,
+  ArrowDownIcon,
+  ArrowUpRightIcon,
+  ChevronDownIcon,
+} from '@heroicons/react/24/outline'
+import {
   motion,
   useMotionValueEvent,
   useScroll,
@@ -374,9 +377,10 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                   return (
                     <div className="border-b border-border-30" key={row.id}>
                       <button
+                        aria-controls={`experience-panel-${row.id}`}
                         aria-expanded={isExpanded}
                         className={cn(
-                          'group touch-target grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-3 py-5 text-left transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main md:grid-cols-[1.2fr_1fr_0.9fr_auto] md:px-5 md:py-6',
+                          'group touch-target grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-3 py-5 text-left transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main md:grid-cols-[1.2fr_1fr_0.9fr_auto] md:px-5 md:py-6',
                           isExpanded
                             ? 'bg-primary-main text-border-10'
                             : 'bg-transparent text-title-100 hover:bg-primary-main hover:text-border-10',
@@ -393,7 +397,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                         </span>
                         <span
                           className={cn(
-                            'hidden text-body-m-regular transition-colors md:block',
+                            'hidden text-body-m-regular transition-colors duration-300 ease-out md:block',
                             isExpanded
                               ? 'text-disable-40'
                               : 'text-body-70 group-hover:text-disable-40',
@@ -403,7 +407,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                         </span>
                         <span
                           className={cn(
-                            'hidden text-body-m-regular transition-colors md:block',
+                            'hidden text-body-m-regular transition-colors duration-300 ease-out md:block',
                             isExpanded
                               ? 'text-disable-40'
                               : 'text-body-60 group-hover:text-disable-40',
@@ -414,7 +418,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                         <span className="inline-flex items-center gap-2">
                           <span
                             className={cn(
-                              'text-body-xs-regular md:hidden',
+                              'text-body-xs-regular transition-colors duration-300 ease-out md:hidden',
                               isExpanded
                                 ? 'text-disable-40'
                                 : 'text-body-60 group-hover:text-disable-40',
@@ -422,55 +426,61 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
                           >
                             {row.period}
                           </span>
-                          <ArrowUpRightIcon
+                          <ChevronDownIcon
                             aria-hidden="true"
                             className={cn(
-                              'size-4 transition-transform duration-200',
-                              isExpanded && 'rotate-90',
+                              'size-4 shrink-0 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                              isExpanded && 'rotate-180',
                             )}
                           />
                         </span>
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isExpanded && (
-                          <motion.div
-                            animate={{ height: 'auto', opacity: 1 }}
-                            className="overflow-hidden bg-border-20/70"
-                            exit={{ height: 0, opacity: 0 }}
-                            initial={{ height: 0, opacity: 0 }}
-                            transition={{
-                              duration: prefersReducedMotion ? 0 : 0.3,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                          >
-                            <div className="grid gap-6 px-4 py-6 md:grid-cols-12 md:px-6 md:py-8">
-                              <div className="md:col-span-7">
-                                <p className="text-body-s-regular text-title-80 md:hidden">
-                                  {row.role} · {row.location}
-                                </p>
-                                <p className="mt-1 text-body-l-regular leading-relaxed text-title-90 md:mt-0">
-                                  {row.summary}
-                                </p>
-                              </div>
-                              <ul className="flex flex-col gap-2 md:col-span-5">
-                                {row.highlights.map((highlight) => (
-                                  <li
-                                    className="flex items-start gap-2.5 text-body-m-regular text-title-80"
-                                    key={highlight}
-                                  >
-                                    <span
-                                      aria-hidden="true"
-                                      className="mt-2 size-1 shrink-0 rounded-full bg-primary-main"
-                                    />
-                                    <span>{highlight}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </motion.div>
+                      <div
+                        aria-hidden={!isExpanded}
+                        className={cn(
+                          'grid bg-border-20/70 transition-[grid-template-rows] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                          isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                         )}
-                      </AnimatePresence>
+                        id={`experience-panel-${row.id}`}
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <div
+                            className={cn(
+                              'grid gap-6 px-4 py-6 transition-[opacity,transform] ease-out md:grid-cols-12 md:px-6 md:py-8',
+                              isExpanded
+                                ? cn(
+                                    'translate-y-0 opacity-100 duration-400',
+                                    !prefersReducedMotion && 'delay-75',
+                                  )
+                                : '-translate-y-1 opacity-0 duration-200',
+                            )}
+                          >
+                            <div className="md:col-span-7">
+                              <p className="text-body-s-regular text-title-80 md:hidden">
+                                {row.role} · {row.location}
+                              </p>
+                              <p className="mt-1 text-body-l-regular leading-relaxed text-title-90 md:mt-0">
+                                {row.summary}
+                              </p>
+                            </div>
+                            <ul className="flex flex-col gap-2 md:col-span-5">
+                              {row.highlights.map((highlight) => (
+                                <li
+                                  className="flex items-start gap-2.5 text-body-m-regular text-title-80"
+                                  key={highlight}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-2 size-1 shrink-0 rounded-full bg-primary-main"
+                                  />
+                                  <span>{highlight}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )
                 })}

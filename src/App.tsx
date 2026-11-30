@@ -16,6 +16,9 @@ const Home = lazy(() =>
 const Work = lazy(() =>
   import('@/pages/Work').then((m) => ({ default: m.Work })),
 )
+const Services = lazy(() =>
+  import('@/pages/Services').then((m) => ({ default: m.Services })),
+)
 const About = lazy(() =>
   import('@/pages/About').then((m) => ({ default: m.About })),
 )
@@ -107,6 +110,9 @@ export function App() {
     }
     if (normalizedPath === '/work') {
       return <Work />
+    }
+    if (normalizedPath === '/services') {
+      return <Services />
     }
     if (normalizedPath === '/about') {
       return <About />

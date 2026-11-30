@@ -32,6 +32,7 @@ export const navContent: NavigationContent = {
   },
   items: [
     { id: "work", label: "Work", href: "/work" },
+    { id: "services", label: "Services", href: "/services" },
     { id: "about", label: "About", href: "/about" },
     { id: "interest", label: "myInterest", href: "/my-interest" },
   ],

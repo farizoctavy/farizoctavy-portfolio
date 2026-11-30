@@ -380,6 +380,31 @@
     font-size: var(--text-body-l);
   }
 
+  .services-scroll-progress {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .services-scroll-progress {
+        display: block;
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        animation: services-scroll-progress auto linear;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+}
+
+@keyframes services-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (min-width: 30rem) {
