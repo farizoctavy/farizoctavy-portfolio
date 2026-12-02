@@ -29,9 +29,9 @@ export const footerContent: FooterContent = {
   },
   contact: {
     label: 'contact me',
-    href: 'mailto:farizoctavy@gmail.com',
+    href: 'mailto:farizoktaviaan@gmail.com',
   },
-  email: 'farizoctavy@gmail.com',
+  email: 'farizoktaviaan@gmail.com',
   wordmark: 'farizoctavy',
   copyrightName: 'Fariz Oktavian',
   location: 'Based in Bandung, Indonesia',

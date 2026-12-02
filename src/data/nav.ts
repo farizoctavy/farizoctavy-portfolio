@@ -38,6 +38,6 @@ export const navContent: NavigationContent = {
   ],
   callToAction: {
     label: "Get in Touch",
-    href: "mailto:farizoctavy@gmail.com",
+    href: "mailto:farizoktaviaan@gmail.com",
   },
 };
