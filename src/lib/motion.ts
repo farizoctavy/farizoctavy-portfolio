@@ -8,6 +8,13 @@ export const REVEAL_DISTANCE = 32
 export const REVEAL_STAGGER = 0.18
 export const REVEAL_DELAY = 0.08
 
+// Crisp, responsive spring on top of Lenis (matching MyInterest — zero mushy lag)
+export const SCROLL_PROGRESS_SPRING = {
+  stiffness: 280,
+  damping: 34,
+  mass: 0.12,
+} as const
+
 export const revealContainerVariants: Variants = {
   hidden: {},
   visible: {

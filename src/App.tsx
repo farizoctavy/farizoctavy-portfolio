@@ -53,6 +53,13 @@ export function App() {
     window.history.scrollRestoration = 'manual'
     lenisRef.current?.scrollTo(0, { immediate: true, force: true })
     window.scrollTo(0, 0)
+
+    const rafId = window.requestAnimationFrame(() => {
+      lenisRef.current?.resize()
+      ScrollTrigger.refresh()
+    })
+
+    return () => window.cancelAnimationFrame(rafId)
   }, [pathname])
 
   useEffect(() => {

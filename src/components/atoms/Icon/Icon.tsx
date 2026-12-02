@@ -6,6 +6,7 @@ export type IconName =
   | 'arrow-up-right'
   | 'bars-3-bottom-right'
   | 'close'
+  | 'download'
   | 'globe'
   | 'menu'
 
@@ -48,6 +49,15 @@ export function Icon({ name, className }: IconProps) {
           d="m6 6 12 12M18 6 6 18"
           stroke="currentColor"
           strokeLinecap="round"
+          strokeWidth="1.75"
+        />
+      )}
+      {name === 'download' && (
+        <path
+          d="M12 4.5v10.5m0 0-4-4m4 4 4-4M4.5 17.25v1.5A1.5 1.5 0 0 0 6 20.25h12a1.5 1.5 0 0 0 1.5-1.5v-1.5"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           strokeWidth="1.75"
         />
       )}

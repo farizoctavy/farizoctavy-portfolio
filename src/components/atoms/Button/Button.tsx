@@ -12,8 +12,10 @@ import { cn } from '@/lib/utils'
 export type ButtonVariant = 'inverse' | 'outline' | 'solid'
 
 export interface ButtonProps {
+  autoFocus?: boolean
   children: ReactNode
   className?: string
+  external?: boolean
   fillOnHover?: boolean
   href?: string
   rightIcon?: ReactNode
@@ -30,8 +32,10 @@ const baseClasses =
 
 export function Button({
   ariaLabel,
+  autoFocus = false,
   children,
   className,
+  external = false,
   fillOnHover = false,
   href,
   onClick,
@@ -56,16 +60,22 @@ export function Button({
   if (href) {
     const anchorProps: AnchorHTMLAttributes<HTMLAnchorElement> = {
       'aria-label': ariaLabel,
+      autoFocus,
       className: classes,
       href,
       onClick,
       onFocus,
       onPointerEnter,
+      rel: external ? 'noopener noreferrer' : undefined,
+      target: external ? '_blank' : undefined,
     }
 
     return (
       <a {...anchorProps}>
         {children}
+        {external && !ariaLabel && (
+          <span className="sr-only"> (opens in a new tab)</span>
+        )}
         {rightIcon}
       </a>
     )
@@ -74,6 +84,7 @@ export function Button({
   return (
     <button
       aria-label={ariaLabel}
+      autoFocus={autoFocus}
       className={classes}
       onClick={onClick}
       onFocus={onFocus}

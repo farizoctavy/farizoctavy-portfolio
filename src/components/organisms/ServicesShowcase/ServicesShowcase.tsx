@@ -10,7 +10,12 @@ import {
 import { OdometerFigure } from '@/components/molecules/OdometerFigure'
 import type { ServicesPageContent } from '@/data/services'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
+import {
+  revealContainerVariants,
+  revealItemVariants,
+  SCROLL_PROGRESS_SPRING,
+} from '@/lib/motion'
+import { scrollToElement as smoothScrollToElement } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface ServicesShowcaseProps {
@@ -39,21 +44,19 @@ export function ServicesShowcase({
   // Single-source-of-truth progress directly tied to row centers (1/N -> 1)
   const itemCount = Math.max(1, content.catalog.items.length)
   const catalogBarProgress = useMotionValue(1 / itemCount)
-  const smoothCatalogBarProgress = useSpring(catalogBarProgress, {
-    stiffness: 220,
-    damping: 30,
-    mass: 0.4,
-  })
+  const smoothCatalogBarProgress = useSpring(
+    catalogBarProgress,
+    SCROLL_PROGRESS_SPRING,
+  )
 
   const { scrollYProgress: workflowProgress } = useScroll({
     target: workflowTrackRef,
     offset: ['start 85%', 'end 65%'],
   })
-  const smoothWorkflowProgress = useSpring(workflowProgress, {
-    stiffness: 130,
-    damping: 24,
-    mass: 0.4,
-  })
+  const smoothWorkflowProgress = useSpring(
+    workflowProgress,
+    SCROLL_PROGRESS_SPRING,
+  )
 
   // Pause ShapeGrid once covered + compute exact active service row & synced bar
   useEffect(() => {
@@ -137,12 +140,11 @@ export function ServicesShowcase({
 
   const scrollToElement = (
     elementId: string,
-    block: ScrollLogicalPosition = 'start',
+    block: 'start' | 'center' = 'start',
   ) => {
-    const target = document.getElementById(elementId)
-    target?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    smoothScrollToElement(elementId, {
       block,
+      prefersReducedMotion,
     })
   }
 
@@ -151,12 +153,6 @@ export function ServicesShowcase({
 
   return (
     <div className="relative w-full">
-      {/* Native CSS scroll-driven progress hairline */}
-      <div
-        aria-hidden="true"
-        className="services-scroll-progress pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] bg-primary-main"
-      />
-
       {/* 1. FULL-VIEWPORT STICKY MINIMALIST HERO */}
       <section
         aria-labelledby="services-hero-heading"
@@ -444,6 +440,7 @@ export function ServicesShowcase({
           aria-labelledby="services-availability-heading"
           className="w-full bg-primary-main py-20 text-border-10 md:py-28 lg:py-32"
           data-header-theme="dark"
+          id="services-availability"
         >
           <div className="content-container">
             <motion.div
@@ -493,6 +490,7 @@ export function ServicesShowcase({
             {/* Compact 4-Step Scroll-Scrubbed Workflow Strip */}
             <div
               className="mt-16 pt-12 md:mt-24 md:pt-16"
+              id="services-workflow"
               ref={workflowTrackRef}
             >
               <p className="text-body-xs-regular uppercase tracking-widest text-disable-50">
@@ -537,6 +535,7 @@ export function ServicesShowcase({
           aria-labelledby="services-faq-heading"
           className="w-full bg-border-10 py-16 text-title-100 md:py-24 lg:py-32"
           data-header-theme="light"
+          id="services-faq"
         >
           <div className="content-container grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-4">

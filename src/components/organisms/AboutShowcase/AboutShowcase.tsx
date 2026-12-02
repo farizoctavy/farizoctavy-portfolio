@@ -14,8 +14,13 @@ import {
 
 import type { AboutContent, AboutMetricItem } from '@/data/about'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
+import {
+  revealContainerVariants,
+  revealItemVariants,
+  SCROLL_PROGRESS_SPRING,
+} from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
+import { scrollToElement } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface AboutShowcaseProps {
@@ -61,11 +66,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
     target: dialTrackRef,
     offset: ['start start', 'end end'],
   })
-  const smoothDialProgress = useSpring(dialProgress, {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.4,
-  })
+  const smoothDialProgress = useSpring(dialProgress, SCROLL_PROGRESS_SPRING)
 
   useMotionValueEvent(smoothDialProgress, 'change', (latest) => {
     const nextDark = prefersReducedMotion || latest >= 0.48
@@ -99,11 +100,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
   }
 
   const scrollToThesis = () => {
-    const element = document.getElementById('about-thesis')
-    element?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    })
+    scrollToElement('about-thesis', { prefersReducedMotion })
   }
 
   return (
@@ -234,6 +231,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
         <section
           aria-labelledby="about-profile-heading"
           className="py-20 md:py-28 lg:py-36"
+          id="about-profile"
         >
           <motion.div
             animate={prefersReducedMotion ? 'visible' : undefined}
@@ -355,6 +353,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
         <section
           aria-labelledby="about-experience-heading"
           className="py-16 md:py-24 lg:py-32"
+          id="about-experience"
         >
           <div className="content-container">
             <div className="grid gap-10 lg:grid-cols-12">
@@ -630,6 +629,7 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
           aria-labelledby="about-running-heading"
           className="bg-primary-main py-20 text-border-10 md:py-28 lg:py-36"
           data-header-theme="dark"
+          id="about-running"
         >
           <div className="content-container">
             <div className="relative max-w-4xl">

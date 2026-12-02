@@ -5,8 +5,6 @@ import {
   LayoutGroup,
   motion,
   useInView,
-  useScroll,
-  useSpring,
 } from 'motion/react'
 
 import {
@@ -60,14 +58,6 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
   }
   const isGalleryInView = useInView(gallerySectionRef, {
     margin: '-18% 0px -18% 0px',
-  })
-
-  // Top 3px Vision Mansion scroll progress hairline (.yap)
-  const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.3,
   })
 
   const handleInternalLink = (
@@ -138,13 +128,6 @@ export function ProjectCaseStudy({ content }: ProjectCaseStudyProps) {
       aria-label={`${projectTitle} Case Study`}
       className="relative w-full"
     >
-      {/* Top 3px Scroll Progress Hairline (Vision Mansion .yap) */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 right-0 left-0 z-[60] h-[3px] origin-left bg-primary-main"
-        style={{ scaleX: prefersReducedMotion ? 0 : smoothProgress }}
-      />
-
       {/* ARCHITECTURAL BREADCRUMB (Desktop: Top Strip + Right Rail | Mobile: Bottom Floating Dock) */}
       <CaseStudyBreadcrumb
         backHref="/"

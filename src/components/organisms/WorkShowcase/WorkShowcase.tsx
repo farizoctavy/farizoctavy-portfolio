@@ -13,7 +13,6 @@ import {
   LayoutGroup,
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
 } from 'motion/react'
 
@@ -29,7 +28,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRollingText } from '@/hooks/useRollingText'
 import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
-import { scrollToTop } from '@/lib/scroll'
+import { scrollToElement, scrollToTop } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface WorkShowcaseProps {
@@ -136,14 +135,6 @@ export function WorkShowcase({
   const curtainRef = useRef<HTMLDivElement>(null)
   const lastTriggerRef = useRef<HTMLElement | null>(null)
 
-  // Vision Mansion top 3px scroll progress hairline
-  const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.3,
-  })
-
   // Spring-smoothed pointer coordinates for floating Index preview card
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
@@ -236,11 +227,7 @@ export function WorkShowcase({
   }
 
   const scrollToArchive = () => {
-    const element = document.getElementById('work-archive')
-    element?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    })
+    scrollToElement('work-archive', { prefersReducedMotion })
   }
 
   const handleIndexPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -262,13 +249,6 @@ export function WorkShowcase({
 
   return (
     <article aria-label="Selected Work Archive" className="relative w-full">
-      {/* Top 3px Scroll Progress Hairline (Vision Mansion .yap) */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 right-0 left-0 z-[60] h-[3px] origin-left bg-primary-main"
-        style={{ scaleX: prefersReducedMotion ? 0 : smoothProgress }}
-      />
-
       {/* 1. STATIONARY FULL-BLEED STICKY EDITORIAL HERO BEHIND RISING WHITE CURTAIN */}
       <section
         aria-labelledby="work-hero-title"
@@ -848,6 +828,7 @@ export function WorkShowcase({
           aria-labelledby="work-spotlight-heading"
           className="w-full bg-primary-main py-20 text-border-10 md:py-28 lg:py-36"
           data-header-theme="dark"
+          id="work-spotlight"
         >
           <div className="content-container">
             <motion.div

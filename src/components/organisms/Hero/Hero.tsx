@@ -1,7 +1,9 @@
 import {
   lazy,
   Suspense,
+  useState,
   type FocusEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
@@ -12,6 +14,7 @@ import { Button } from '@/components/atoms/Button'
 import { Heading } from '@/components/atoms/Heading'
 import { Icon } from '@/components/atoms/Icon'
 import { RollingText } from '@/components/atoms/RollingText'
+import { CvPreviewDialog } from '@/components/molecules/CvPreviewDialog'
 import { ScrollFloatText } from '@/components/molecules/ScrollFloatText'
 import { Text } from '@/components/atoms/Text'
 import type { HeroContent } from '@/data/hero'
@@ -22,7 +25,7 @@ import {
   revealContainerVariants,
   revealItemVariants,
 } from '@/lib/motion'
-import { scrollToTop } from '@/lib/scroll'
+import { scrollToElement, scrollToTop } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 const RotatingText = lazy(() => import('@/components/vendor/reactbits/RotatingText'))
@@ -36,7 +39,17 @@ export function Hero({ background, content }: HeroProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const splashComplete = useSplashComplete()
   const workRoll = useRollingText()
-  const contactRoll = useRollingText()
+  const cvRoll = useRollingText()
+  const [isCvOpen, setIsCvOpen] = useState(false)
+
+  const handleWorkClick = (event: MouseEvent<HTMLElement>) => {
+    const href = content.actions.work.href
+    if (!href.startsWith('#')) {
+      return
+    }
+    event.preventDefault()
+    scrollToElement(href.slice(1), { prefersReducedMotion })
+  }
 
   const ensureHeroVisibleOnFocus = () => {
     if (window.scrollY > 0) {
@@ -57,16 +70,16 @@ export function Hero({ background, content }: HeroProps) {
     }
   }
 
-  const handleContactPointerEnter = (event: PointerEvent<HTMLElement>) => {
+  const handleCvPointerEnter = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== 'touch') {
-      contactRoll.play()
+      cvRoll.play()
     }
   }
 
-  const handleContactFocus = (event: FocusEvent<HTMLElement>) => {
+  const handleCvFocus = (event: FocusEvent<HTMLElement>) => {
     if (event.currentTarget.matches(':focus-visible')) {
       ensureHeroVisibleOnFocus()
-      contactRoll.play()
+      cvRoll.play()
     }
   }
 
@@ -149,6 +162,7 @@ export function Hero({ background, content }: HeroProps) {
         <Button
           className="hero-action hero-mobile-action hover:bg-primary-main focus-visible:bg-primary-main"
           href={content.actions.work.href}
+          onClick={handleWorkClick}
           onFocus={handleWorkFocus}
           onPointerEnter={handleWorkPointerEnter}
           rightIcon={<Icon className="size-4" name="arrow-right" />}
@@ -164,19 +178,26 @@ export function Hero({ background, content }: HeroProps) {
         <Button
           className="hero-action hero-mobile-action"
           fillOnHover
-          href={content.actions.contact.href}
-          onFocus={handleContactFocus}
-          onPointerEnter={handleContactPointerEnter}
+          onClick={() => setIsCvOpen(true)}
+          onFocus={handleCvFocus}
+          onPointerEnter={handleCvPointerEnter}
+          rightIcon={<Icon className="size-4" name="download" />}
         >
           <RollingText
-            isPlaying={contactRoll.isPlaying}
-            onAnimationComplete={contactRoll.complete}
+            isPlaying={cvRoll.isPlaying}
+            onAnimationComplete={cvRoll.complete}
           >
-            {content.actions.contact.label}
+            {content.actions.cv.label}
           </RollingText>
         </Button>
       </motion.div>
       </motion.div>
+
+      <CvPreviewDialog
+        content={content.actions.cv}
+        onClose={() => setIsCvOpen(false)}
+        open={isCvOpen}
+      />
     </section>
   )
 }

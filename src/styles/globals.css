@@ -23,6 +23,7 @@
     overflow-x: clip;
     scroll-padding-top: var(--header-height);
     scroll-behavior: auto;
+    scrollbar-width: none;
   }
 
   body {
@@ -31,6 +32,16 @@
     margin: 0;
     overflow-x: clip;
     background: var(--color-border-10);
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none) {
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
   }
 
   button,
@@ -47,6 +58,19 @@
   :focus-visible {
     outline: 2px solid var(--color-primary-main);
     outline-offset: 2px;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog:modal iframe {
+    pointer-events: auto;
   }
 }
 
@@ -378,32 +402,6 @@
 
   .mobile-background-copy {
     font-size: var(--text-body-l);
-  }
-
-  .services-scroll-progress {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: scroll()) {
-      .services-scroll-progress {
-        display: block;
-        transform: scaleX(0);
-        transform-origin: 0 50%;
-        animation: services-scroll-progress auto linear;
-        animation-timeline: scroll(root);
-      }
-    }
-  }
-}
-
-@keyframes services-scroll-progress {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
   }
 }
 

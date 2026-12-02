@@ -22,7 +22,12 @@ import type {
 } from '@/data/interest'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRollingText } from '@/hooks/useRollingText'
-import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
+import {
+  revealContainerVariants,
+  revealItemVariants,
+  SCROLL_PROGRESS_SPRING,
+} from '@/lib/motion'
+import { scrollToPosition } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface InterestExperienceProps {
@@ -315,11 +320,7 @@ export function InterestExperience({ content }: InterestExperienceProps) {
     offset: ['start start', 'end end'],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 280,
-    damping: 34,
-    mass: 0.12,
-  })
+  const smoothProgress = useSpring(scrollYProgress, SCROLL_PROGRESS_SPRING)
 
   // Spring-smoothed normalized pointer (-1 -> 1)
   const rawPointerX = useMotionValue(0)
@@ -414,10 +415,7 @@ export function InterestExperience({ content }: InterestExperienceProps) {
     const targetProgress = stageIndex / Math.max(1, totalStages - 1)
     const targetY = trackTop + clamp(targetProgress, 0, 1) * maxScroll
 
-    window.scrollTo({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      top: targetY,
-    })
+    scrollToPosition(targetY, prefersReducedMotion)
   }
 
   // Accessible vertical layout for reduced motion
@@ -650,39 +648,6 @@ export function InterestExperience({ content }: InterestExperienceProps) {
               )
             })}
           </div>
-
-          {/* RIGHT-EDGE VERTICAL CHAPTER PILL */}
-          <nav
-            aria-label="Interest chapters"
-            className="fixed top-1/2 right-3 z-30 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-border-30 bg-border-10/85 px-2 py-3 shadow-card backdrop-blur-header sm:flex lg:right-6"
-          >
-            {Array.from({ length: totalStages }).map((_, index) => {
-              const isCurrent = index === activeStage
-              const label =
-                index === 0
-                  ? 'Intro'
-                  : content.chapters[index - 1]?.shortLabel ?? ''
-              return (
-                <button
-                  aria-current={isCurrent ? 'step' : undefined}
-                  aria-label={`Jump to ${label}`}
-                  className="group flex size-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary-main"
-                  key={label}
-                  onClick={() => scrollToStage(index)}
-                  type="button"
-                >
-                  <span
-                    className={cn(
-                      'block rounded-full transition-all duration-300',
-                      isCurrent
-                        ? 'h-4 w-1.5 bg-primary-main'
-                        : 'size-1.5 bg-disable-50 group-hover:bg-title-80',
-                    )}
-                  />
-                </button>
-              )
-            })}
-          </nav>
 
           {/* BOTTOM HAIRLINE TIMELINE PROGRESS BAR */}
           <div className="content-container relative z-20 pb-6 md:pb-8">

@@ -19,8 +19,16 @@ import { Button } from '@/components/atoms/Button'
 import { RollingText } from '@/components/atoms/RollingText'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useRollingText } from '@/hooks/useRollingText'
-import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
+import {
+  revealContainerVariants,
+  revealItemVariants,
+  SCROLL_PROGRESS_SPRING,
+} from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
+import {
+  scrollToElement,
+  scrollToTop as smoothScrollToTop,
+} from '@/lib/scroll'
 import { cn } from '@/lib/utils'
 
 export interface BreadcrumbSectionItem {
@@ -120,11 +128,7 @@ export function CaseStudyBreadcrumb({
   const mobileDockRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 26,
-    mass: 0.25,
-  })
+  const smoothProgress = useSpring(scrollYProgress, SCROLL_PROGRESS_SPRING)
 
   // Track active section and reading percentage smoothly during scroll
   useEffect(() => {
@@ -232,16 +236,10 @@ export function CaseStudyBreadcrumb({
   }
 
   const scrollToSection = (sectionId: string) => {
-    const target = document.getElementById(sectionId)
-    if (!target) return
-
     const headerOffset = window.innerWidth >= 1024 ? 96 : 84
-    const top =
-      target.getBoundingClientRect().top + window.scrollY - headerOffset
-
-    window.scrollTo({
-      top: Math.max(0, top),
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    scrollToElement(sectionId, {
+      offset: -headerOffset,
+      prefersReducedMotion,
     })
     setActiveId(sectionId)
     setIsRailOpen(false)
@@ -249,10 +247,7 @@ export function CaseStudyBreadcrumb({
   }
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    })
+    smoothScrollToTop(prefersReducedMotion)
     setIsRailOpen(false)
     setIsMobileDrawerOpen(false)
   }
