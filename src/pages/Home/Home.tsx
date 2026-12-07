@@ -13,11 +13,13 @@ import { navContent } from '@/data/nav'
 import { profileContent } from '@/data/profile'
 import { workContent } from '@/data/work'
 import { useSplashComplete } from '@/hooks/useSplashComplete'
+import { useScrollBlur } from '@/hooks/useScrollBlur'
 import { cn } from '@/lib/utils'
 
 export function Home() {
   const splashComplete = useSplashComplete()
   const curtainRef = useRef<HTMLDivElement>(null)
+  const heroBlur = useScrollBlur(curtainRef)
   const [isHeroCovered, setIsHeroCovered] = useState(false)
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export function Home() {
       >
         <div className="relative w-full">
           <Hero
+            scrollEffect={heroBlur.enabled ? heroBlur : undefined}
             background={
               <Background paused={isHeroCovered} positioning="absolute" />
             }

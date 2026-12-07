@@ -30,6 +30,7 @@ import { revealContainerVariants, revealItemVariants } from '@/lib/motion'
 import { getAppHref, navigateTo } from '@/lib/navigation'
 import { scrollToElement, scrollToTop } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
+import { useScrollBlur } from '@/hooks/useScrollBlur'
 
 export interface WorkShowcaseProps {
   background?: ReactNode
@@ -133,6 +134,7 @@ export function WorkShowcase({
   const [hasFinePointer, setHasFinePointer] = useState(false)
 
   const curtainRef = useRef<HTMLDivElement>(null)
+  const heroBlur = useScrollBlur(curtainRef)
   const lastTriggerRef = useRef<HTMLElement | null>(null)
 
   // Spring-smoothed pointer coordinates for floating Index preview card
@@ -250,9 +252,10 @@ export function WorkShowcase({
   return (
     <article aria-label="Selected Work Archive" className="relative w-full">
       {/* 1. STATIONARY FULL-BLEED STICKY EDITORIAL HERO BEHIND RISING WHITE CURTAIN */}
-      <section
+      <motion.section
         aria-labelledby="work-hero-title"
         className="sticky top-0 z-0 flex h-svh min-h-[34rem] w-full flex-col overflow-hidden bg-border-10 pt-[var(--main-padding-top)] lg:pt-[var(--main-padding-top-lg)]"
+        style={heroBlur.enabled ? heroBlur : undefined}
       >
         {background}
 
@@ -354,7 +357,7 @@ export function WorkShowcase({
             </button>
           </motion.div>
         </motion.div>
-      </section>
+      </motion.section>
 
       {/* 2. RISING WHITE ARCHIVE CURTAIN */}
       <div

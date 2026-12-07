@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { motion } from 'motion/react'
+import { motion, type MotionValue } from 'motion/react'
 
 import { Badge } from '@/components/atoms/Badge'
 import { Button } from '@/components/atoms/Button'
@@ -33,9 +33,13 @@ const RotatingText = lazy(() => import('@/components/vendor/reactbits/RotatingTe
 export interface HeroProps {
   background?: ReactNode
   content: HeroContent
+  scrollEffect?: {
+    filter: MotionValue<string>
+    opacity: MotionValue<number>
+  }
 }
 
-export function Hero({ background, content }: HeroProps) {
+export function Hero({ background, content, scrollEffect }: HeroProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const splashComplete = useSplashComplete()
   const workRoll = useRollingText()
@@ -84,12 +88,13 @@ export function Hero({ background, content }: HeroProps) {
   }
 
   return (
-    <section
+    <motion.section
       aria-labelledby="hero-title"
       className={cn(
         'sticky top-0 z-0 flex h-svh min-h-[34rem] w-full flex-col overflow-hidden bg-border-10 pt-[var(--main-padding-top)] lg:pt-[var(--main-padding-top-lg)]',
         !splashComplete && 'invisible',
       )}
+      style={scrollEffect}
     >
       {background}
 
@@ -198,6 +203,6 @@ export function Hero({ background, content }: HeroProps) {
         onClose={() => setIsCvOpen(false)}
         open={isCvOpen}
       />
-    </section>
+    </motion.section>
   )
 }

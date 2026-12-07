@@ -17,6 +17,7 @@ import {
 } from '@/lib/motion'
 import { scrollToElement as smoothScrollToElement } from '@/lib/scroll'
 import { cn } from '@/lib/utils'
+import { useScrollBlur } from '@/hooks/useScrollBlur'
 
 export interface ServicesShowcaseProps {
   background?: ReactNode
@@ -33,6 +34,7 @@ export function ServicesShowcase({
 }: ServicesShowcaseProps) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const curtainRef = useRef<HTMLDivElement>(null)
+  const heroBlur = useScrollBlur(curtainRef)
   const workflowTrackRef = useRef<HTMLDivElement>(null)
   const rowNodesRef = useRef<Map<string, HTMLElement>>(new Map())
 
@@ -154,10 +156,11 @@ export function ServicesShowcase({
   return (
     <div className="relative w-full">
       {/* 1. FULL-VIEWPORT STICKY MINIMALIST HERO */}
-      <section
+      <motion.section
         aria-labelledby="services-hero-heading"
         className="sticky top-0 z-0 flex min-h-svh w-full flex-col justify-between overflow-hidden bg-border-10 pt-[var(--main-padding-top)] text-title-100 lg:pt-[var(--main-padding-top-lg)]"
         data-header-theme="light"
+        style={heroBlur.enabled ? heroBlur : undefined}
       >
         {background ? (
           <div
@@ -252,7 +255,7 @@ export function ServicesShowcase({
             </motion.button>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* RISING WHITE CURTAIN */}
       <div
