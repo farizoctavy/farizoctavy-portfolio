@@ -36,19 +36,31 @@ function ScrollLitMetric({
 }) {
   return (
     <motion.div
+      animate={prefersReducedMotion ? 'visible' : undefined}
       className="border-t border-title-80/50 py-10 md:py-14 lg:py-16"
-      initial={prefersReducedMotion ? false : { opacity: 0.25, y: 24 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      initial={prefersReducedMotion ? false : 'hidden'}
+      variants={{ hidden: {}, visible: {} }}
       viewport={{ amount: 0.55, once: false }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={prefersReducedMotion ? undefined : 'visible'}
     >
-      <span className="block text-[clamp(3.75rem,9vw,7.25rem)] font-normal leading-[0.9] tracking-[-0.04em] text-border-10">
-        {metric.value}
-      </span>
-      <p className="mt-3 text-[clamp(1.625rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.03em] text-border-10">
-        <span className="block pl-10 md:pl-20">{metric.labelLines[0]}</span>
-        <span className="block">{metric.labelLines[1]}</span>
-      </p>
+      <motion.div
+        variants={{
+          hidden: { opacity: 0.25, y: 24 },
+          visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+          },
+        }}
+      >
+        <span className="block text-[clamp(3.75rem,9vw,7.25rem)] font-normal leading-[0.9] tracking-[-0.04em] text-border-10">
+          {metric.value}
+        </span>
+        <p className="mt-3 text-[clamp(1.625rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.03em] text-border-10">
+          <span className="block pl-10 md:pl-20">{metric.labelLines[0]}</span>
+          <span className="block">{metric.labelLines[1]}</span>
+        </p>
+      </motion.div>
     </motion.div>
   )
 }
@@ -704,37 +716,49 @@ export function AboutShowcase({ content }: AboutShowcaseProps) {
 
             <div className="mt-14 grid grid-cols-1 items-start gap-12 md:mt-20 md:grid-cols-12 md:gap-x-8 md:gap-y-16">
               {content.gallery.frames.map((frame) => (
-                <motion.figure
+                <motion.div
+                  animate={prefersReducedMotion ? 'visible' : undefined}
                   className={cn('group block', frame.gridClass)}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+                  initial={prefersReducedMotion ? false : 'hidden'}
                   key={frame.id}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  variants={{ hidden: {}, visible: {} }}
                   viewport={{ amount: 0.15, once: false }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  whileInView={prefersReducedMotion ? undefined : 'visible'}
                 >
-                  <div
-                    className={cn(
-                      'w-full overflow-hidden bg-title-90',
-                      frame.aspectClass,
-                    )}
+                  <motion.figure
+                    variants={{
+                      hidden: { opacity: 0, y: 28 },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+                      },
+                    }}
                   >
-                    <img
-                      alt={frame.imageAlt}
-                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      loading="lazy"
-                      src={frame.imageSrc}
-                    />
-                  </div>
+                    <div
+                      className={cn(
+                        'w-full overflow-hidden bg-title-90',
+                        frame.aspectClass,
+                      )}
+                    >
+                      <img
+                        alt={frame.imageAlt}
+                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        loading="lazy"
+                        src={frame.imageSrc}
+                      />
+                    </div>
 
-                  <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-title-80/40 pb-3">
-                    <span className="text-body-m-regular text-border-10">
-                      {frame.title}
-                    </span>
-                    <span className="text-right text-body-s-regular text-disable-50">
-                      {frame.meta}
-                    </span>
-                  </figcaption>
-                </motion.figure>
+                    <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-title-80/40 pb-3">
+                      <span className="text-body-m-regular text-border-10">
+                        {frame.title}
+                      </span>
+                      <span className="text-right text-body-s-regular text-disable-50">
+                        {frame.meta}
+                      </span>
+                    </figcaption>
+                  </motion.figure>
+                </motion.div>
               ))}
             </div>
 
