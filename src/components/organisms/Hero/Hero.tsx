@@ -108,7 +108,12 @@ export function Hero({ background, content, scrollEffect }: HeroProps) {
         variants={revealContainerVariants}
       >
       <motion.div variants={revealItemVariants}>
-        <Badge dot>{content.badge}</Badge>
+        <Badge
+          className="bg-border-10/45 bg-linear-to-b from-border-10/90 via-primary-surface/55 to-border-10/60 shadow-glass backdrop-blur-header backdrop-saturate-150"
+          dot
+        >
+          {content.badge}
+        </Badge>
       </motion.div>
 
       <Heading

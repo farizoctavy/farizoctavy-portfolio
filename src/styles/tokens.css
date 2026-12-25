@@ -99,6 +99,12 @@
   /* Effects and shape */
   --shadow-soft: 0 2px 25px rgb(0 0 0 / 7%);
   --shadow-card: 0 1px 12px rgb(0 0 0 / 5%);
+  --shadow-glass:
+    inset 0 0 0 1px rgb(255 255 255 / 90%),
+    inset 0 2px 4px rgb(255 255 255 / 85%),
+    inset 0 -2px 5px rgb(0 0 0 / 8%),
+    0 0 0 1px rgb(0 0 0 / 6%),
+    0 4px 12px rgb(0 0 0 / 8%);
   --radius-tooltip: 8px;
   --radius-card-sm: 8px;
   --radius-card-md: 12px;
